@@ -70,7 +70,7 @@ Execute **one slice per Antigravity session**. Verify all acceptance criteria an
 
 ---
 
-## [ ] Slice 4: Minimalist UI — Dice Tray, Controls & Keyboard Shortcuts
+## [x] Slice 4: Minimalist UI — Dice Tray, Controls & Keyboard Shortcuts
 - **Branch**: `feat/ui-dice-tray`
 - **Goal**: Build the high-contrast layout shell, SVG pip dice component, Roll/Lock controls, Undo button, and keyboard bindings.
 - **Deliverables**:

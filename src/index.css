@@ -1,3 +1,17 @@
+:root {
+  --bg: #ffffff;
+  --surface: #f8f8f8;
+  --surface-muted: #f2f2f2;
+  --ink: #111111;
+  --ink-muted: #525252;
+  --border: #d4d4d4;
+  --border-strong: #111111;
+  --accent: #1d4ed8;
+  --accent-bg: #eff6ff;
+  --accent-hover: #1e40af;
+  --radius: 8px;
+}
+
 *,
 *::before,
 *::after {
@@ -15,12 +29,401 @@ body {
     'Segoe UI',
     Roboto,
     sans-serif;
-  background-color: #ffffff;
-  color: #111111;
+  background-color: var(--bg);
+  color: var(--ink);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+button {
+  font-family: inherit;
+}
+
+button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
 }
 
 .app {
   max-width: 960px;
   margin: 0 auto;
-  padding: 2rem 1rem;
+  padding: 1.5rem 1rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* Header Bar */
+.app-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding-bottom: 1rem;
+  border-bottom: 2px solid var(--ink);
+}
+
+.header-brand {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.75rem;
+}
+
+.app-title {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.turn-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.875rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--bg);
+  background-color: var(--ink);
+  border-radius: 4px;
+}
+
+.header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.best-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.35rem 0.7rem;
+  border: 1.5px solid var(--border-strong);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  font-size: 0.8125rem;
+}
+
+.best-label {
+  color: var(--ink-muted);
+}
+
+.best-value {
+  font-size: 0.9375rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6rem 1.1rem;
+  font-size: 0.9375rem;
+  font-weight: 700;
+  border-radius: var(--radius);
+  border: 2px solid var(--border-strong);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.42;
+}
+
+.btn--header {
+  padding: 0.4rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-width: 1.5px;
+  color: var(--ink);
+  background-color: var(--bg);
+}
+
+.btn--header:not(:disabled):hover {
+  background-color: var(--surface-muted);
+}
+
+.btn--primary {
+  color: var(--bg);
+  background-color: var(--ink);
+  border-color: var(--ink);
+  min-width: 220px;
+}
+
+.btn--primary:not(:disabled):hover {
+  background-color: #262626;
+  border-color: #262626;
+}
+
+.btn--secondary {
+  color: var(--ink);
+  background-color: var(--bg);
+  border-color: var(--ink);
+}
+
+.btn--secondary:not(:disabled):hover {
+  background-color: var(--surface-muted);
+}
+
+/* Dice Tray */
+.dice-tray {
+  border: 2px solid var(--ink);
+  border-radius: var(--radius);
+  background-color: var(--surface);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.dice-tray-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.section-title {
+  font-size: 0.875rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.rolls-meta {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.dice-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.75rem;
+}
+
+.die-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.85rem 0.5rem 0.65rem;
+  border-radius: var(--radius);
+  border: 2px solid var(--ink);
+  background-color: var(--bg);
+  color: var(--ink);
+  cursor: pointer;
+  min-width: 0;
+}
+
+.die-card:disabled {
+  cursor: default;
+}
+
+.die-keycap {
+  position: absolute;
+  top: 0.4rem;
+  left: 0.45rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  padding: 0 0.25rem;
+  font-size: 0.7rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  border: 1.5px solid var(--border);
+  border-radius: 4px;
+  color: var(--ink-muted);
+  background-color: var(--bg);
+}
+
+.die-svg {
+  display: block;
+  width: 64px;
+  height: 64px;
+}
+
+.die-svg-bg {
+  fill: var(--bg);
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.die-svg-pip {
+  fill: var(--ink);
+}
+
+.die-status {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--ink-muted);
+}
+
+/* Unlocked State */
+.die-card--unlocked:not(:disabled):hover {
+  border-color: var(--accent);
+  background-color: #fafafa;
+}
+
+/* Locked State */
+.die-card--locked {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+  background-color: var(--accent-bg);
+}
+
+.die-card--locked:not(:disabled):hover {
+  border-color: var(--accent-hover);
+  box-shadow: inset 0 0 0 1.5px var(--accent-hover);
+}
+
+.die-card--locked .die-keycap {
+  border-color: var(--accent);
+  background-color: var(--accent);
+  color: var(--bg);
+}
+
+.die-card--locked .die-svg-bg {
+  fill: var(--bg);
+  stroke: var(--accent);
+  stroke-width: 5;
+}
+
+.die-card--locked .die-svg-pip {
+  fill: var(--accent);
+}
+
+.die-card--locked .die-status {
+  color: var(--accent);
+  font-weight: 800;
+}
+
+/* Unrolled / Idle State */
+.die-card--unrolled {
+  border: 2px dashed #a3a3a3;
+  background-color: var(--surface-muted);
+  color: var(--ink-muted);
+}
+
+.die-card--unrolled .die-svg-bg {
+  fill: var(--surface-muted);
+  stroke: #a3a3a3;
+  stroke-width: 3;
+  stroke-dasharray: 8 6;
+}
+
+.die-card--unrolled .die-svg-pip {
+  fill: #b8b8b8;
+}
+
+.die-card--unrolled .die-status {
+  color: #737373;
+}
+
+/* Controls Row */
+.dice-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.dice-hint {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink);
+  min-height: 1.35em;
+}
+
+.shortcut-legend {
+  margin: 0;
+  padding-top: 0.75rem;
+  border-top: 1px solid var(--border);
+  font-size: 0.8rem;
+  color: var(--ink-muted);
+}
+
+kbd {
+  display: inline-block;
+  padding: 0.1rem 0.38rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--ink);
+  background-color: var(--bg);
+  border: 1.5px solid var(--border);
+  border-bottom-width: 2.5px;
+  border-radius: 4px;
+}
+
+/* Slice 5 Scorecard Placeholder */
+.scorecard-placeholder {
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  padding: 2rem 1.25rem;
+  text-align: center;
+  background-color: var(--bg);
+}
+
+.placeholder-title {
+  margin: 0 0 0.35rem;
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--ink-muted);
+}
+
+.placeholder-text {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--ink-muted);
+}
+
+/* Responsive */
+@media (max-width: 640px) {
+  .app {
+    padding: 1rem 0.75rem 2.5rem;
+  }
+
+  .dice-tray {
+    padding: 1rem 0.75rem;
+  }
+
+  .dice-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+
+  .die-card {
+    padding: 1.4rem 0.35rem 0.55rem;
+  }
+
+  .die-svg {
+    width: 52px;
+    height: 52px;
+  }
+
+  .dice-controls {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .btn--primary {
+    min-width: 0;
+  }
 }
