@@ -83,7 +83,7 @@ Execute **one slice per Antigravity session**. Verify all acceptance criteria an
 
 ---
 
-## [ ] Slice 5: Minimalist UI — Bilingual Scorecard, 0-Pt Confirm Guard & History
+## [x] Slice 5: Minimalist UI — Bilingual Scorecard, 0-Pt Confirm Guard & History
 - **Branch**: `feat/ui-scorecard-history`
 - **Goal**: Complete the playable Phase 1 game with live bilingual scorecard, 0-point confirmation guard, Game Over summary, and History panel.
 - **Deliverables**:
