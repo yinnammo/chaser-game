@@ -4,7 +4,7 @@ Execute **one slice per Antigravity session**. Verify all acceptance criteria an
 
 ---
 
-## [ ] Slice 0: Project Bootstrap & Toolchain Setup
+## [x] Slice 0: Project Bootstrap & Toolchain Setup
 - **Branch**: `chore/bootstrap`
 - **Goal**: Initialize a clean Vite + React + TypeScript (strict) + Vitest + ESLint project with the planned directory structure (`src/engine/`, `src/storage/`, `src/components/`).
 - **Deliverables**:
