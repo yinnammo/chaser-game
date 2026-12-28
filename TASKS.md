@@ -36,7 +36,7 @@ Execute **one slice per Antigravity session**. Verify all acceptance criteria an
 
 ---
 
-## [ ] Slice 2: Pure Game State Machine & Anti-Save-Scum Undo (Test-First)
+## [x] Slice 2: Pure Game State Machine & Anti-Save-Scum Undo (Test-First)
 - **Branch**: `feat/state-machine`
 - **Goal**: Implement `src/engine/gameReducer.ts` managing turns, dice rolls, locking, scoring, game over, and strict 1-step Undo.
 - **Deliverables**:
