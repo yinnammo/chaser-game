@@ -17,7 +17,7 @@ Execute **one slice per Antigravity session**. Verify all acceptance criteria an
 
 ---
 
-## [ ] Slice 1: Pure Scoring Engine & Exhaustive Unit Tests (Test-First)
+## [x] Slice 1: Pure Scoring Engine & Exhaustive Unit Tests (Test-First)
 - **Branch**: `feat/scoring-engine`
 - **Goal**: Implement `src/engine/types.ts` and `src/engine/scoring.ts` with 100% deterministic coverage of all 12 Chaser categories and downward compatibility rules.
 - **Deliverables**:
