@@ -55,7 +55,7 @@ Execute **one slice per Antigravity session**. Verify all acceptance criteria an
 
 ---
 
-## [ ] Slice 3: LocalStorage Persistence & History Service (Test-First)
+## [x] Slice 3: LocalStorage Persistence & History Service (Test-First)
 - **Branch**: `feat/storage`
 - **Goal**: Implement `src/storage/persistence.ts` for auto-saving active games and tracking Personal Best + last 10 completed games.
 - **Deliverables**:
