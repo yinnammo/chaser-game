@@ -35,7 +35,7 @@ Execute **one slice per Antigravity session** on a dedicated branch from `main`.
 
 ---
 
-### [ ] Slice 2-2: Backward Induction DP, Precomputed Table & Monte Carlo Gate (Test-First — High-Risk Math)
+### [x] Slice 2-2: Backward Induction DP, Precomputed Table & Monte Carlo Gate (Test-First — High-Risk Math)
 - **Branch**: `feat/solver-dp-mc`
 - **Recommended Internal Verification**: Run `/swarm` with an independent `@verifier` model in Antigravity to audit multinomial indexing and DP Bellman equations before final handoff.
 - **Goal**: Implement exact 4,096-state DP solver, offline table generator, zero-drift test, decision evaluator, and 50,000-game Monte Carlo convergence verification.

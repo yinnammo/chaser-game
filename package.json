@@ -9,6 +9,7 @@
     "lint": "eslint .",
     "preview": "vite preview",
     "test": "vitest run",
+    "solver:generate": "node scripts/generateEvTable.ts",
     "check": "npm run lint && npm test && npm run build"
   },
   "dependencies": {
