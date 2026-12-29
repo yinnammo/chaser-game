@@ -38,6 +38,11 @@ export default tseslint.config(
               message:
                 'src/engine/ must remain pure TypeScript with no React/DOM imports.',
             },
+            {
+              group: ['fs', 'fs/*', 'path', 'path/*', 'node:*'],
+              message:
+                'src/engine/ must remain pure TypeScript with no Node.js built-in imports.',
+            },
           ],
         },
       ],

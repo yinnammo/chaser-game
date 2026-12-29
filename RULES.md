@@ -1,28 +1,18 @@
-# RULES.md — Project Engineering Guardrails
+# RULES.md — Engineering Guardrails
 
-## 1. Tech Stack & Quality Gates
-- **Stack**: React 19 (or 18) + TypeScript (`strict: true`) + Vite + Vitest + ESLint.
-- **No `any`**: Avoid `any` and unsafe type assertions; model domain states with discriminated unions.
-- **Definition of Done (Every Slice)**: Before reporting a task complete, you MUST run and pass all three commands with zero errors:
-  ```bash
-  npm test
-  npm run lint
-  npm run build
-  ```
+## A. Base Workflow Guardrails (90% Reusable)
+- **Single Quality Gate**: Every task is incomplete until `npm.cmd run check` (`lint` + `test` + `build`) passes with 0 errors and 0 warnings.
+- **Plan Before Edit**: For each slice, output a concise plan (files, interfaces, edge cases) and wait for approval before editing files.
+- **Test-First for Logic**: Write failing unit tests before implementing pure logic, solver math, or storage modules.
+- **Single Slice Scope**: Touch only the active slice in `TASKS-PHASE2.md`. No opportunistic refactors or speculative Phase 2B code.
+- **Debug Stop-Loss**: After 2 failed fix attempts on the same bug, stop patching, diagnose root cause, and wait for human review.
+- **Empirical Handoff Only**: Never report completion with prose alone. Every handoff MUST attach:
+  1. `git diff --stat` and full diff of test/core logic files.
+  2. Raw terminal output of `npm.cmd run check`.
+  3. Real execution proof (CLI/simulation metrics for engine slices; `/browser` screenshot + zero-error console log for UI slices).
 
-## 2. Architecture Boundaries
-- `src/engine/` is **100% pure TypeScript**. NEVER import React, DOM APIs, `window`, or `localStorage` inside `src/engine/`.
-- `src/storage/` handles all `localStorage` read/write and runtime validation.
-- `src/components/` handles presentation and user input only; never compute scoring formulas or mutate game rules inside React components.
-
-## 3. Domain Red Lines (Chaser != Yahtzee)
-- Always consult `SPEC.md` before modifying scoring or turn logic.
-- NEVER add Upper Section Bonus, Three of a Kind, wild Choice, 4-dice Small Straight, or Yahtzee Joker rules.
-- NEVER allow `UNDO_SCORE` after a `ROLL_DICE` action has occurred.
-
-## 4. Vibe Engineering Workflow
-1. **Explore & Plan First**: Before editing files for any slice in `TASKS.md`, summarize your plan (files to create/modify + edge cases) and wait for confirmation unless explicitly told to proceed immediately.
-2. **Test-First for Engine & Storage**: Write failing Vitest unit tests covering normal cases and edge cases BEFORE implementing logic in `src/engine/` and `src/storage/`.
-3. **One Slice Per Session**: Work strictly on the single assigned slice from `TASKS.md`. Do NOT refactor unrelated modules or speculatively build Phase 2 features.
-4. **Small, Clean Commits**: Keep diffs minimal and focused. After tests pass, propose a concise Conventional Commit message (`feat:`, `test:`, `chore:`).
-5. **Debug Stop-Loss**: If a bug persists after 2 fix attempts, STOP patching symptoms. Report the root cause hypothesis and wait for human review.
+## B. Chaser Project Red Lines (10% Domain-Specific)
+- **Rules Authority**: `SPEC.md` & `SPEC-PHASE2.md` override training-data intuition (Chaser != Yahtzee; no Upper Bonus, no 3-of-a-kind, `choice` requires 2+ pairs, `straight` 40 vs `even_straight` 30).
+- **Single Source of Truth**: `src/engine/solver/` MUST import `scoreCategory`, `CATEGORY_ORDER`, and `scorecardToBitmask` from `src/engine/scoring.ts`. Never duplicate scoring logic.
+- **Zero-Drift Static Table**: Whenever solver math changes, regenerate `precomputedEvTable.json` via `npm.cmd run solver:generate`; drift test must pass (`<= 1e-9`).
+- **Storage Compatibility**: Never break or mutate `chaser:v1:currentGame` or `chaser:v1:history` schemas; isolate Phase 2 preferences under `chaser:v1:coachPrefs`.
