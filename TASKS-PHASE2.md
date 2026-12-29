@@ -19,7 +19,7 @@ Execute **one slice per Antigravity session** on a dedicated branch from `main`.
 
 ---
 
-### [ ] Slice 2-1: Canonical Combinatorics & Multinomial Transitions (Test-First)
+### [x] Slice 2-1: Canonical Combinatorics & Multinomial Transitions (Test-First)
 - **Branch**: `feat/solver-combinatorics`
 - **Goal**: Build pure combinatorial foundations (`252` hands, `462` keep states, `4,368` exact multinomial transitions, `252×12` score matrix) in `src/engine/solver/`.
 - **Deliverables**:
