@@ -4,11 +4,12 @@ import {
   canToggleLock,
   canUndoScore,
 } from '../engine/gameReducer';
-import type { DieIndex, GameState } from '../engine/types';
+import type { DiceLocks, DieIndex, GameState } from '../engine/types';
 import { DieFace } from './DieFace';
 
 export interface DiceTrayProps {
   state: GameState;
+  suggestedLocks?: DiceLocks | null;
   onRoll: () => void;
   onToggleLock: (index: DieIndex) => void;
   onUndo: () => void;
@@ -24,6 +25,7 @@ function blurOnPointerClick(event: MouseEvent<HTMLButtonElement>): void {
 
 export function DiceTray({
   state,
+  suggestedLocks = null,
   onRoll,
   onToggleLock,
   onUndo,
@@ -92,6 +94,7 @@ export function DiceTray({
             index={index}
             value={state.dice[index]}
             isLocked={state.locked[index]}
+            isSuggested={suggestedLocks?.[index] ?? false}
             isUnrolled={isUnrolled}
             canToggle={canToggle}
             onToggle={onToggleLock}

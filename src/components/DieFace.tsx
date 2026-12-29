@@ -5,6 +5,7 @@ export interface DieFaceProps {
   value: DieValue;
   index: DieIndex;
   isLocked: boolean;
+  isSuggested?: boolean;
   isUnrolled: boolean;
   canToggle: boolean;
   onToggle: (index: DieIndex) => void;
@@ -50,16 +51,18 @@ export function DieFace({
   value,
   index,
   isLocked,
+  isSuggested = false,
   isUnrolled,
   canToggle,
   onToggle,
 }: DieFaceProps) {
   const keyNumber = index + 1;
   const pips = PIP_POSITIONS[value];
+  const showSuggested = !isUnrolled && isSuggested;
 
   const ariaLabel = isUnrolled
     ? `骰子 ${keyNumber}，尚未擲出`
-    : `骰子 ${keyNumber}，點數 ${value}，${isLocked ? '已鎖定' : '未鎖定'}`;
+    : `骰子 ${keyNumber}，點數 ${value}，${isLocked ? '已鎖定' : '未鎖定'}${showSuggested ? '，建議保留' : ''}`;
 
   const classNames = ['die-card'];
   if (isUnrolled) {
@@ -68,6 +71,9 @@ export function DieFace({
     classNames.push('die-card--locked');
   } else {
     classNames.push('die-card--unlocked');
+  }
+  if (showSuggested) {
+    classNames.push('die-card--suggested');
   }
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
@@ -95,6 +101,12 @@ export function DieFace({
       <span className="die-keycap" aria-hidden="true">
         {keyNumber}
       </span>
+
+      {showSuggested && (
+        <span className="die-suggested-tag" aria-hidden="true">
+          建議保留
+        </span>
+      )}
 
       <svg
         className="die-svg"

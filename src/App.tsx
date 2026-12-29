@@ -5,19 +5,38 @@ import {
   type MouseEvent,
 } from 'react';
 import { CATEGORY_META } from './components/categoryMeta';
+import { CoachPanel } from './components/CoachPanel';
 import { ConfirmModal } from './components/ConfirmModal';
 import { DiceTray } from './components/DiceTray';
 import { GameOverBanner } from './components/GameOverBanner';
 import { HistoryDrawer } from './components/HistoryDrawer';
+import { ReviewBanner } from './components/ReviewBanner';
 import { ScorecardTable } from './components/ScorecardTable';
 import {
   canUndoScore,
   createInitialGameState,
   gameReducer,
 } from './engine/gameReducer';
-import { getTotalScore } from './engine/scoring';
-import type { CategoryId, DieIndex, GameState } from './engine/types';
+import { getTotalScore, scorecardToBitmask } from './engine/scoring';
+import {
+  evaluateChosenReroll,
+  evaluateChosenScore,
+  type ActionEvaluation,
+} from './engine/solver/dp';
+import { PRECOMPUTED_EV_TABLE } from './engine/solver/evTable';
+import type {
+  CategoryId,
+  DiceLocks,
+  DieIndex,
+  DieValue,
+  GameState,
+} from './engine/types';
 import { useGameKeyboardShortcuts } from './hooks/useGameKeyboardShortcuts';
+import {
+  loadCoachPrefs,
+  saveCoachPrefs,
+  type CoachPrefs,
+} from './storage/coachPrefs';
 import {
   loadCurrentGame,
   loadHistory,
@@ -62,14 +81,45 @@ export function App() {
   const [isNewGameConfirmOpen, setIsNewGameConfirmOpen] =
     useState<boolean>(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(false);
+  const [coachPrefs, setCoachPrefs] = useState<CoachPrefs>(loadCoachPrefs);
+  const [peekExpanded, setPeekExpanded] = useState<boolean>(false);
+  const [lastReview, setLastReview] = useState<ActionEvaluation | null>(null);
+  const [suggestedLocks, setSuggestedLocks] = useState<DiceLocks | null>(null);
 
   useEffect(() => {
     saveCurrentGame(state);
   }, [state]);
 
   const handleRoll = useCallback(() => {
-    setState((prev) => gameReducer(prev, { type: 'ROLL_DICE' }));
-  }, []);
+    const nextState = gameReducer(state, { type: 'ROLL_DICE' });
+    if (nextState === state) {
+      return;
+    }
+
+    setSuggestedLocks(null);
+    if (state.phase === 'IN_TURN' && coachPrefs.reviewEnabled) {
+      const keepValues: DieValue[] = [];
+      const indices: readonly DieIndex[] = [0, 1, 2, 3, 4];
+      for (const idx of indices) {
+        if (state.locked[idx]) {
+          keepValues.push(state.dice[idx]);
+        }
+      }
+      const mask = scorecardToBitmask(state.scores);
+      const evaluation = evaluateChosenReroll(
+        mask,
+        state.dice,
+        state.rollsUsed,
+        keepValues,
+        PRECOMPUTED_EV_TABLE,
+      );
+      setLastReview(evaluation);
+    } else {
+      setLastReview(null);
+    }
+
+    setState(nextState);
+  }, [state, coachPrefs.reviewEnabled]);
 
   const handleToggleLock = useCallback((index: DieIndex) => {
     setState((prev) => gameReducer(prev, { type: 'TOGGLE_LOCK', index }));
@@ -82,6 +132,21 @@ export function App() {
         return;
       }
 
+      setSuggestedLocks(null);
+      if (state.phase === 'IN_TURN' && coachPrefs.reviewEnabled) {
+        const mask = scorecardToBitmask(state.scores);
+        const evaluation = evaluateChosenScore(
+          mask,
+          state.dice,
+          state.rollsUsed,
+          category,
+          PRECOMPUTED_EV_TABLE,
+        );
+        setLastReview(evaluation);
+      } else {
+        setLastReview(null);
+      }
+
       if (nextState.phase === 'GAME_OVER') {
         const prevBest = loadHistory().bestScore;
         const finalScore = getTotalScore(nextState.scores);
@@ -92,7 +157,7 @@ export function App() {
 
       setState(nextState);
     },
-    [state],
+    [state, coachPrefs.reviewEnabled],
   );
 
   const handleUndo = useCallback(() => {
@@ -100,6 +165,9 @@ export function App() {
     if (nextState === state) {
       return;
     }
+
+    setLastReview(null);
+    setSuggestedLocks(null);
 
     if (state.phase === 'GAME_OVER') {
       const nextHistory = removeCompletedGame(state.gameId);
@@ -114,8 +182,30 @@ export function App() {
     setPendingZeroCategory(null);
     setIsNewGameConfirmOpen(false);
     setIsNewBest(false);
+    setLastReview(null);
+    setSuggestedLocks(null);
     setState((prev) => gameReducer(prev, { type: 'NEW_GAME' }));
   }, []);
+
+  const handleTogglePeekExpanded = useCallback(() => {
+    const nextExpanded = !peekExpanded;
+    if (!nextExpanded) {
+      setSuggestedLocks(null);
+    }
+    setPeekExpanded(nextExpanded);
+  }, [peekExpanded]);
+
+  const handleToggleReviewEnabled = useCallback(() => {
+    const next: CoachPrefs = {
+      version: 1,
+      reviewEnabled: !coachPrefs.reviewEnabled,
+    };
+    saveCoachPrefs(next);
+    if (!next.reviewEnabled) {
+      setLastReview(null);
+    }
+    setCoachPrefs(next);
+  }, [coachPrefs]);
 
   const hasGameProgress =
     state.phase !== 'GAME_OVER' &&
@@ -235,9 +325,26 @@ export function App() {
 
       <DiceTray
         state={state}
+        suggestedLocks={
+          peekExpanded && state.phase === 'IN_TURN' ? suggestedLocks : null
+        }
         onRoll={handleRoll}
         onToggleLock={handleToggleLock}
         onUndo={handleUndo}
+      />
+
+      <ReviewBanner
+        evaluation={lastReview}
+        isEnabled={coachPrefs.reviewEnabled}
+      />
+
+      <CoachPanel
+        state={state}
+        isExpanded={peekExpanded}
+        reviewEnabled={coachPrefs.reviewEnabled}
+        onToggleExpanded={handleTogglePeekExpanded}
+        onToggleReviewEnabled={handleToggleReviewEnabled}
+        onSuggestLocks={setSuggestedLocks}
       />
 
       <ScorecardTable

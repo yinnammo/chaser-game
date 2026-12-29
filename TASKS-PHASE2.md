@@ -55,7 +55,7 @@ Execute **one slice per Antigravity session** on a dedicated branch from `main`.
 
 ---
 
-### [ ] Slice 2-3: Coach Mode UI — On-Demand Peek & Post-Action Review
+### [x] Slice 2-3: Coach Mode UI — On-Demand Peek & Post-Action Review
 - **Branch**: `feat/ui-coach-mode`
 - **Goal**: Mount zero-latency Coach Mode (collapsed Peek panel + toggleable Post-Action $\Delta\text{EV}$ Review strip) onto existing UI without altering Phase 1 gameplay or storage.
 - **Deliverables**:
