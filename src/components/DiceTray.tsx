@@ -1,14 +1,18 @@
 import type { MouseEvent } from 'react';
-import {
-  canRollDice,
-  canToggleLock,
-  canUndoScore,
-} from '../engine/gameReducer';
-import type { DiceLocks, DieIndex, GameState } from '../engine/types';
+import type { Dice, DiceLocks, DieIndex } from '../engine/types';
 import { DieFace } from './DieFace';
 
 export interface DiceTrayProps {
-  state: GameState;
+  mode: 'solo' | 'vs-ai';
+  dice: Dice;
+  locked: DiceLocks;
+  rollsUsed: 0 | 1 | 2 | 3;
+  isUnrolled: boolean;
+  isGameOver: boolean;
+  isAiTurn?: boolean;
+  canRoll: boolean;
+  canToggle: boolean;
+  canUndo: boolean;
   suggestedLocks?: DiceLocks | null;
   onRoll: () => void;
   onToggleLock: (index: DieIndex) => void;
@@ -24,30 +28,41 @@ function blurOnPointerClick(event: MouseEvent<HTMLButtonElement>): void {
 }
 
 export function DiceTray({
-  state,
+  mode,
+  dice,
+  locked,
+  rollsUsed,
+  isUnrolled,
+  isGameOver,
+  isAiTurn = false,
+  canRoll,
+  canToggle,
+  canUndo,
   suggestedLocks = null,
   onRoll,
   onToggleLock,
   onUndo,
 }: DiceTrayProps) {
-  const isUnrolled = state.phase === 'AWAITING_FIRST_ROLL';
-  const rollsRemaining = state.phase === 'GAME_OVER' ? 0 : 3 - state.rollsUsed;
-  const canRoll = canRollDice(state);
-  const canToggle = canToggleLock(state);
-  const canUndo = canUndoScore(state);
+  const isVsAi = mode === 'vs-ai';
+  const rollsRemaining = isGameOver ? 0 : 3 - rollsUsed;
 
   const allLocked =
-    state.phase === 'IN_TURN' &&
-    state.locked[0] &&
-    state.locked[1] &&
-    state.locked[2] &&
-    state.locked[3] &&
-    state.locked[4];
+    !isUnrolled &&
+    !isGameOver &&
+    locked[0] &&
+    locked[1] &&
+    locked[2] &&
+    locked[3] &&
+    locked[4];
 
   let rollHint: string;
-  if (state.phase === 'GAME_OVER') {
-    rollHint = '本局已結束，請開始新局或撤回最後填格。';
-  } else if (state.phase === 'IN_TURN' && state.rollsUsed === 3) {
+  if (isGameOver) {
+    rollHint = isVsAi
+      ? '對戰已結束，點擊「再戰一局 / Rematch」開始新對戰。'
+      : '本局已結束，請開始新局或撤回最後填格。';
+  } else if (isAiTurn) {
+    rollHint = 'AI 回合進行中，骰子鎖定與擲骰暫停操作。';
+  } else if (!isUnrolled && rollsUsed === 3) {
     rollHint = '本回合 3 次擲骰已用盡，請選擇計分格填寫。';
   } else if (!canRoll && allLocked) {
     rollHint = '已鎖定全部 5 顆骰子，請先解鎖至少 1 顆再擲骰。';
@@ -58,9 +73,11 @@ export function DiceTray({
   }
 
   let undoTooltip: string;
-  if (canUndo) {
+  if (isVsAi) {
+    undoTooltip = '對戰模式不支援撤回 / Undo disabled in Vs. AI';
+  } else if (canUndo) {
     undoTooltip = '撤回上一步填格並恢復該回合骰面（快捷鍵：Z / Ctrl+Z）';
-  } else if (state.phase === 'IN_TURN') {
+  } else if (!isUnrolled && !isGameOver) {
     undoTooltip = '擲骰後不可撤回上一步填格（防刷骰規則）';
   } else {
     undoTooltip = '目前沒有可撤回的填格';
@@ -79,11 +96,15 @@ export function DiceTray({
   return (
     <section className="dice-tray" aria-label="骰子盤 / Dice Tray">
       <div className="dice-tray-header">
-        <span className="section-title">骰子區 / Dice</span>
+        <span className="section-title">
+          {isAiTurn ? '骰子區 / Dice (AI 回合)' : '骰子區 / Dice'}
+        </span>
         <span className="rolls-meta">
-          {state.phase === 'GAME_OVER'
-            ? '本局結束 / Game Over'
-            : `已擲 ${state.rollsUsed} / 3 次`}
+          {isGameOver
+            ? isVsAi
+              ? '對戰結束 / Match Over'
+              : '本局結束 / Game Over'
+            : `已擲 ${rollsUsed} / 3 次`}
         </span>
       </div>
 
@@ -92,9 +113,9 @@ export function DiceTray({
           <DieFace
             key={index}
             index={index}
-            value={state.dice[index]}
-            isLocked={state.locked[index]}
-            isSuggested={suggestedLocks?.[index] ?? false}
+            value={dice[index]}
+            isLocked={locked[index]}
+            isSuggested={!isAiTurn && (suggestedLocks?.[index] ?? false)}
             isUnrolled={isUnrolled}
             canToggle={canToggle}
             onToggle={onToggleLock}
@@ -112,15 +133,23 @@ export function DiceTray({
           {`擲骰 / Roll (剩餘 ${rollsRemaining} 次)`}
         </button>
 
-        <button
-          type="button"
-          className="btn btn--secondary"
-          disabled={!canUndo}
-          title={undoTooltip}
-          onClick={handleUndoClick}
-        >
-          撤回上步填格 / Undo
-        </button>
+        {!isVsAi && (
+          <button
+            type="button"
+            className="btn btn--secondary"
+            disabled={!canUndo}
+            title={undoTooltip}
+            onClick={handleUndoClick}
+          >
+            撤回上步填格 / Undo
+          </button>
+        )}
+
+        {isVsAi && (
+          <span className="vs-ai-undo-note" title={undoTooltip}>
+            對戰模式不支援撤回 / Undo disabled
+          </span>
+        )}
       </div>
 
       <p className="dice-hint" aria-live="polite">
@@ -128,8 +157,16 @@ export function DiceTray({
       </p>
 
       <p className="shortcut-legend">
-        快捷鍵：<kbd>Space</kbd> 擲骰 · <kbd>1</kbd>–<kbd>5</kbd> 鎖定骰子 ·{' '}
-        <kbd>Z</kbd> / <kbd>Ctrl+Z</kbd> 撤回
+        {isVsAi ? (
+          <>
+            快捷鍵：<kbd>Space</kbd> 擲骰 · <kbd>1</kbd>–<kbd>5</kbd> 鎖定骰子（AI 回合與撤回鍵已停用）
+          </>
+        ) : (
+          <>
+            快捷鍵：<kbd>Space</kbd> 擲骰 · <kbd>1</kbd>–<kbd>5</kbd> 鎖定骰子 ·{' '}
+            <kbd>Z</kbd> / <kbd>Ctrl+Z</kbd> 撤回
+          </>
+        )}
       </p>
     </section>
   );

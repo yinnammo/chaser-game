@@ -1,13 +1,10 @@
 import { useEffect, useRef } from 'react';
-import {
-  canRollDice,
-  canToggleLock,
-  canUndoScore,
-} from '../engine/gameReducer';
-import type { DieIndex, GameState } from '../engine/types';
+import type { DieIndex } from '../engine/types';
 
 export interface UseGameKeyboardShortcutsOptions {
-  state: GameState;
+  canRoll: boolean;
+  canToggleLock: boolean;
+  canUndo: boolean;
   onRoll: () => void;
   onToggleLock: (index: DieIndex) => void;
   onUndo: () => void;
@@ -64,7 +61,9 @@ export function useGameKeyboardShortcuts(
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
       const {
-        state,
+        canRoll,
+        canToggleLock,
+        canUndo,
         onRoll,
         onToggleLock,
         onUndo,
@@ -88,7 +87,7 @@ export function useGameKeyboardShortcuts(
           return;
         }
         event.preventDefault();
-        if (canRollDice(state)) {
+        if (canRoll) {
           onRoll();
         }
         return;
@@ -99,7 +98,7 @@ export function useGameKeyboardShortcuts(
         if (event.ctrlKey || event.metaKey || event.altKey) {
           return;
         }
-        if (canToggleLock(state)) {
+        if (canToggleLock) {
           onToggleLock(dieIndex);
         }
         return;
@@ -110,7 +109,7 @@ export function useGameKeyboardShortcuts(
         !event.altKey &&
         !event.shiftKey
       ) {
-        if (canUndoScore(state)) {
+        if (canUndo) {
           event.preventDefault();
           onUndo();
         }

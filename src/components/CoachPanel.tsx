@@ -6,7 +6,7 @@ import {
   type TurnAction,
 } from '../engine/solver/dp';
 import { PRECOMPUTED_EV_TABLE } from '../engine/solver/evTable';
-import type { DiceLocks, GameState } from '../engine/types';
+import type { Dice, DiceLocks, Scorecard } from '../engine/types';
 import {
   formatDeltaEv,
   formatEvValue,
@@ -14,7 +14,11 @@ import {
 } from './coachFormat';
 
 export interface CoachPanelProps {
-  state: GameState;
+  scores: Scorecard;
+  dice: Dice;
+  rollsUsed: 0 | 1 | 2 | 3;
+  phase: 'AWAITING_FIRST_ROLL' | 'IN_TURN' | 'GAME_OVER';
+  isAiTurn?: boolean;
   isExpanded: boolean;
   reviewEnabled: boolean;
   onToggleExpanded: () => void;
@@ -29,27 +33,37 @@ function blurOnPointerClick(event: MouseEvent<HTMLButtonElement>): void {
 }
 
 export function CoachPanel({
-  state,
+  scores,
+  dice,
+  rollsUsed,
+  phase,
+  isAiTurn = false,
   isExpanded,
   reviewEnabled,
   onToggleExpanded,
   onToggleReviewEnabled,
   onSuggestLocks,
 }: CoachPanelProps) {
-  const currentTotal = getTotalScore(state.scores);
-  const mask = scorecardToBitmask(state.scores);
+  const currentTotal = getTotalScore(scores);
+  const mask = scorecardToBitmask(scores);
 
   const topActions = useMemo<readonly TurnAction[] | null>(() => {
-    if (!isExpanded || state.phase !== 'IN_TURN' || mask === TERMINAL_MASK) {
+    if (
+      !isExpanded ||
+      isAiTurn ||
+      phase !== 'IN_TURN' ||
+      rollsUsed === 0 ||
+      mask === TERMINAL_MASK
+    ) {
       return null;
     }
     return evaluateTurnOptions(
       mask,
-      state.dice,
-      state.rollsUsed,
+      dice,
+      rollsUsed,
       PRECOMPUTED_EV_TABLE,
     ).slice(0, 3);
-  }, [isExpanded, state.phase, mask, state.dice, state.rollsUsed]);
+  }, [isExpanded, isAiTurn, phase, mask, dice, rollsUsed]);
 
   const handleTogglePeek = (event: MouseEvent<HTMLButtonElement>) => {
     blurOnPointerClick(event);
@@ -62,7 +76,7 @@ export function CoachPanel({
   };
 
   const remainingEv =
-    isExpanded && state.phase === 'AWAITING_FIRST_ROLL'
+    isExpanded && !isAiTurn && phase === 'AWAITING_FIRST_ROLL'
       ? (PRECOMPUTED_EV_TABLE[mask] ?? 0)
       : null;
 
@@ -109,14 +123,20 @@ export function CoachPanel({
 
       {isExpanded && (
         <div id="coach-panel-body" className="coach-body">
-          {state.phase === 'GAME_OVER' && (
+          {isAiTurn && phase !== 'GAME_OVER' && (
+            <p className="coach-message">
+              AI 回合進行中 / AI turn in progress
+            </p>
+          )}
+
+          {phase === 'GAME_OVER' && (
             <p className="coach-message">
               本局已結束，最終總分 {currentTotal} 分。 / Game Over (Final:{' '}
               {currentTotal}).
             </p>
           )}
 
-          {state.phase === 'AWAITING_FIRST_ROLL' && remainingEv !== null && (
+          {!isAiTurn && phase === 'AWAITING_FIRST_ROLL' && remainingEv !== null && (
             <div className="coach-summary-grid">
               <div className="coach-stat">
                 <span className="coach-stat-label">
@@ -137,7 +157,7 @@ export function CoachPanel({
             </div>
           )}
 
-          {state.phase === 'IN_TURN' && topActions !== null && bestEv !== null && (
+          {!isAiTurn && phase === 'IN_TURN' && topActions !== null && bestEv !== null && (
             <>
               <div className="coach-summary-row">
                 <span className="coach-stat-label">

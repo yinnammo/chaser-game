@@ -20,7 +20,7 @@ Execute **one slice per Antigravity session** on a dedicated branch from `main` 
 
 ---
 
-### [ ] Slice 2B-2: Vs. AI Storage, Dual Scorecard, Playback Clock & Mode Integration
+### [x] Slice 2B-2: Vs. AI Storage, Dual Scorecard, Playback Clock & Mode Integration
 - **Branch**: `feat/ui-vs-ai`
 - **Goal**: Persist isolated Vs. AI state/history/prefs and integrate Solo/Vs. AI mode switcher, dual scorecard, step-paced AI playback (Normal/Fast/Skip), and optional Coach support into the web UI.
 - **Deliverables**:
