@@ -14,6 +14,7 @@ import { MatchControlsBar } from './components/MatchControlsBar';
 import { MatchHistoryDrawer } from './components/MatchHistoryDrawer';
 import { MatchOverBanner } from './components/MatchOverBanner';
 import { MatchScorecardTable } from './components/MatchScorecardTable';
+import { ModeSelectScreen } from './components/ModeSelectScreen';
 import { ReviewBanner } from './components/ReviewBanner';
 import { ScorecardTable } from './components/ScorecardTable';
 import {
@@ -73,7 +74,7 @@ import {
   type GameHistory,
 } from './storage/persistence';
 
-type AppMode = 'solo' | 'vs-ai';
+type AppMode = 'select' | 'solo' | 'vs-ai';
 
 interface InitialSession {
   readonly state: GameState;
@@ -117,7 +118,7 @@ function blurOnPointerClick(event: MouseEvent<HTMLButtonElement>): void {
 
 export function App() {
   const [initialSession] = useState<InitialSession>(initSession);
-  const [mode, setMode] = useState<AppMode>('solo');
+  const [mode, setMode] = useState<AppMode>('select');
 
   // Solo state
   const [state, setState] = useState<GameState>(initialSession.state);
@@ -566,8 +567,23 @@ export function App() {
     onRoll: isVsAi ? handleMatchRoll : handleSoloRoll,
     onToggleLock: isVsAi ? handleMatchToggleLock : handleSoloToggleLock,
     onUndo: handleSoloUndo,
-    isDisabled: isAnyModalOpen,
+    isDisabled: mode === 'select' || isAnyModalOpen,
   });
+
+  if (mode === 'select') {
+    return (
+      <ModeSelectScreen
+        hasSoloProgress={hasSoloProgress}
+        soloTurn={state.turn}
+        bestScore={history.bestScore}
+        hasMatchProgress={hasMatchProgress}
+        matchRound={aiMatch.round}
+        aiStats={aiHistory.stats}
+        onSelectSolo={(event) => handleModeSwitch(event, 'solo')}
+        onSelectVsAi={(event) => handleModeSwitch(event, 'vs-ai')}
+      />
+    );
+  }
 
   const turnLabel = isVsAi
     ? aiMatch.phase === 'MATCH_OVER'
@@ -600,6 +616,14 @@ export function App() {
         </div>
 
         <div className="header-actions">
+          <button
+            type="button"
+            className="btn btn--header home-btn"
+            onClick={(event) => handleModeSwitch(event, 'select')}
+          >
+            模式首頁 / Home
+          </button>
+
           <div
             className="segmented-control mode-switcher"
             role="group"
