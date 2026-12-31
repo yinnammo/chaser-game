@@ -1,3 +1,4 @@
+import type { MouseEvent } from 'react';
 import type { ActionEvaluation } from '../engine/solver/dp';
 import {
   formatDeltaEv,
@@ -8,9 +9,20 @@ import {
 export interface ReviewBannerProps {
   evaluation: ActionEvaluation | null;
   isEnabled: boolean;
+  onDismiss: () => void;
 }
 
-export function ReviewBanner({ evaluation, isEnabled }: ReviewBannerProps) {
+function blurOnPointerClick(event: MouseEvent<HTMLButtonElement>): void {
+  if (event.detail > 0) {
+    event.currentTarget.blur();
+  }
+}
+
+export function ReviewBanner({
+  evaluation,
+  isEnabled,
+  onDismiss,
+}: ReviewBannerProps) {
   if (!isEnabled || evaluation === null) {
     return null;
   }
@@ -21,29 +33,38 @@ export function ReviewBanner({ evaluation, isEnabled }: ReviewBannerProps) {
 
   let tierLabel: string;
   if (tier === 'optimal') {
-    tierLabel = '最優決策 / Optimal';
+    tierLabel = 'Optimal';
   } else if (tier === 'minor') {
-    tierLabel = '小幅損耗 / Minor Loss';
+    tierLabel = 'Minor Loss';
   } else {
-    tierLabel = '關鍵失誤 / Mistake';
+    tierLabel = 'Mistake';
   }
 
   return (
     <aside
-      className={`review-banner review-banner--${tier}`}
+      className={`tavern-review-toast tavern-review-toast--${tier}`}
       role="status"
       aria-live="polite"
-      aria-label="行動後覆盤 / Post-Action Review"
+      aria-label="Post-move Review"
     >
-      <div className="review-banner-head">
-        <span className="review-tier-badge">{tierLabel}</span>
-        <strong className="review-delta">{deltaText}</strong>
+      <div className="tavern-review-content">
+        <span className="tavern-review-tier">{tierLabel}</span>
+        <strong className="tavern-review-delta">{deltaText}</strong>
+        {tier !== 'optimal' && (
+          <span className="tavern-review-best">Best: {bestLabel}</span>
+        )}
       </div>
-      {tier !== 'optimal' && (
-        <p className="review-best">
-          最佳建議 / Best: <span>{bestLabel}</span>
-        </p>
-      )}
+      <button
+        type="button"
+        className="tavern-review-close"
+        aria-label="Dismiss review"
+        onClick={(event) => {
+          blurOnPointerClick(event);
+          onDismiss();
+        }}
+      >
+        ×
+      </button>
     </aside>
   );
 }

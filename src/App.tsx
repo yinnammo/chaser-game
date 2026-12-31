@@ -10,13 +10,15 @@ import { ConfirmModal } from './components/ConfirmModal';
 import { DiceTray } from './components/DiceTray';
 import { GameOverBanner } from './components/GameOverBanner';
 import { HistoryDrawer } from './components/HistoryDrawer';
-import { MatchControlsBar } from './components/MatchControlsBar';
 import { MatchHistoryDrawer } from './components/MatchHistoryDrawer';
 import { MatchOverBanner } from './components/MatchOverBanner';
 import { MatchScorecardTable } from './components/MatchScorecardTable';
 import { ModeSelectScreen } from './components/ModeSelectScreen';
 import { ReviewBanner } from './components/ReviewBanner';
+import { RulesModal } from './components/RulesModal';
 import { ScorecardTable } from './components/ScorecardTable';
+import { SettingsSheet } from './components/SettingsSheet';
+import { TopIconBar } from './components/TopIconBar';
 import {
   canRollDice,
   canToggleLock,
@@ -110,9 +112,42 @@ function initSession(): InitialSession {
   return { state, history, aiPrefs, aiMatch, aiHistory };
 }
 
-function blurOnPointerClick(event: MouseEvent<HTMLButtonElement>): void {
-  if (event.detail > 0) {
-    event.currentTarget.blur();
+function formatAiTicker(match: MatchState): string {
+  if (match.phase === 'MATCH_OVER') {
+    if (match.winner === 'PLAYER_WIN') return 'Match over · You win!';
+    if (match.winner === 'AI_WIN') return 'Match over · AI wins';
+    return 'Match over · Draw';
+  }
+
+  const step = match.lastAiStep;
+  if (step === null) {
+    if (match.round === 1 && match.rollsUsed === 0) {
+      return match.firstActor === 'AI'
+        ? 'Coin toss: AI goes first'
+        : 'Coin toss: You go first';
+    }
+    return match.activeActor === 'AI'
+      ? 'AI is thinking...'
+      : match.rollsUsed === 0
+        ? 'Your turn · Roll to begin'
+        : 'Your turn · Lock or pick a score';
+  }
+
+  switch (step.type) {
+    case 'ROLL':
+      return `AI rolled [${step.dice.join(', ')}]`;
+    case 'LOCK':
+      return step.keepValues.length > 0
+        ? `AI locked [${step.keepValues.join(', ')}]`
+        : 'AI rerolling all 5 dice';
+    case 'REROLL':
+      return step.keepValues.length > 0
+        ? `AI kept [${step.keepValues.join(', ')}] → [${step.dice.join(', ')}]`
+        : `AI rerolled all 5 → [${step.dice.join(', ')}]`;
+    case 'SCORE': {
+      const meta = CATEGORY_META[step.category];
+      return `AI scored ${meta.label} (${step.score})`;
+    }
   }
 }
 
@@ -140,6 +175,8 @@ export function App() {
   const [isNewGameConfirmOpen, setIsNewGameConfirmOpen] =
     useState<boolean>(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(false);
+  const [isRulesOpen, setIsRulesOpen] = useState<boolean>(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
   const [coachPrefs, setCoachPrefs] = useState<CoachPrefs>(loadCoachPrefs);
   const [peekExpanded, setPeekExpanded] = useState<boolean>(false);
   const [lastReview, setLastReview] = useState<ActionEvaluation | null>(null);
@@ -417,7 +454,9 @@ export function App() {
 
   const handleModeSwitch = useCallback(
     (event: MouseEvent<HTMLButtonElement>, nextMode: AppMode) => {
-      blurOnPointerClick(event);
+      if (event.detail > 0) {
+        event.currentTarget.blur();
+      }
       if (nextMode === mode) {
         return;
       }
@@ -428,18 +467,61 @@ export function App() {
       setIsNewGameConfirmOpen(false);
       setPendingDifficulty(null);
       setIsHistoryOpen(false);
+      setIsRulesOpen(false);
+      setIsSettingsOpen(false);
       setMode(nextMode);
     },
     [mode],
   );
 
-  const handleTogglePeekExpanded = useCallback(() => {
-    const nextExpanded = !peekExpanded;
-    if (!nextExpanded) {
-      setSuggestedLocks(null);
-    }
-    setPeekExpanded(nextExpanded);
-  }, [peekExpanded]);
+  // Do NOT clear suggestedLocks on close so Coach suggestions stay highlighted on dice.
+  const handleToggleCoach = useCallback(() => {
+    setPeekExpanded((prev) => {
+      const next = !prev;
+      if (next) {
+        setIsRulesOpen(false);
+        setIsSettingsOpen(false);
+        setIsHistoryOpen(false);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleCloseCoach = useCallback(() => {
+    setPeekExpanded(false);
+  }, []);
+
+  const handleToggleRules = useCallback(() => {
+    setIsRulesOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        setPeekExpanded(false);
+        setIsSettingsOpen(false);
+        setIsHistoryOpen(false);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleCloseRules = useCallback(() => {
+    setIsRulesOpen(false);
+  }, []);
+
+  const handleToggleSettings = useCallback(() => {
+    setIsSettingsOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        setPeekExpanded(false);
+        setIsRulesOpen(false);
+        setIsHistoryOpen(false);
+      }
+      return next;
+    });
+  }, []);
+
+  const handleCloseSettings = useCallback(() => {
+    setIsSettingsOpen(false);
+  }, []);
 
   const handleToggleReviewEnabled = useCallback(() => {
     const next: CoachPrefs = {
@@ -455,7 +537,9 @@ export function App() {
 
   const handleNewGameClick = useCallback(
     (event: MouseEvent<HTMLButtonElement>) => {
-      blurOnPointerClick(event);
+      if (event.detail > 0) {
+        event.currentTarget.blur();
+      }
       if (mode === 'solo') {
         if (hasSoloProgress) {
           setIsNewGameConfirmOpen(true);
@@ -481,16 +565,24 @@ export function App() {
     ],
   );
 
-  const handleHistoryToggle = useCallback(
-    (event: MouseEvent<HTMLButtonElement>) => {
-      blurOnPointerClick(event);
-      setIsHistoryOpen((prev) => !prev);
-    },
-    [],
-  );
+  const handleHistoryToggle = useCallback(() => {
+    setIsHistoryOpen((prev) => {
+      const next = !prev;
+      if (next) {
+        setPeekExpanded(false);
+        setIsRulesOpen(false);
+        setIsSettingsOpen(false);
+      }
+      return next;
+    });
+  }, []);
 
   const handleCloseHistory = useCallback(() => {
     setIsHistoryOpen(false);
+  }, []);
+
+  const handleDismissReview = useCallback(() => {
+    setLastReview(null);
   }, []);
 
   const handleRequestZeroConfirm = useCallback((category: CategoryId) => {
@@ -541,7 +633,10 @@ export function App() {
     pendingZeroCategory !== null ||
     isNewGameConfirmOpen ||
     pendingDifficulty !== null ||
-    isHistoryOpen;
+    isHistoryOpen ||
+    isRulesOpen ||
+    isSettingsOpen ||
+    peekExpanded;
 
   const isVsAi = mode === 'vs-ai';
   const isAiTurn =
@@ -585,14 +680,6 @@ export function App() {
     );
   }
 
-  const turnLabel = isVsAi
-    ? aiMatch.phase === 'MATCH_OVER'
-      ? '回合 12 / 12 · 已結束'
-      : `回合 ${aiMatch.round} / 12`
-    : state.phase === 'GAME_OVER'
-      ? '回合 12 / 12 · 已結束'
-      : `回合 ${state.turn} / 12`;
-
   const zeroMeta =
     pendingZeroCategory !== null ? CATEGORY_META[pendingZeroCategory] : null;
 
@@ -603,243 +690,277 @@ export function App() {
     : state.phase;
 
   const pendingDifficultyLabel =
-    pendingDifficulty === 'master' ? '大師 / Master' : '標準 / Standard';
+    pendingDifficulty === 'master' ? 'Master' : 'Standard';
+
+  const roundLabel = isVsAi
+    ? `R${aiMatch.round}/12`
+    : `R${state.turn}/12`;
+
+  const turnBadgeLabel = isVsAi
+    ? aiMatch.phase === 'MATCH_OVER'
+      ? 'OVER'
+      : aiMatch.activeActor === 'AI'
+        ? 'AI TURN'
+        : 'YOUR TURN'
+    : state.phase === 'GAME_OVER'
+      ? 'OVER'
+      : 'YOUR TURN';
+
+  const turnBadgeVariant: 'player' | 'ai' | 'over' = isVsAi
+    ? aiMatch.phase === 'MATCH_OVER'
+      ? 'over'
+      : aiMatch.activeActor === 'AI'
+        ? 'ai'
+        : 'player'
+    : state.phase === 'GAME_OVER'
+      ? 'over'
+      : 'player';
+
+  const soloTotal = getTotalScore(state.scores);
+  const playerTotal = getTotalScore(aiMatch.playerScores);
+  const aiTotal = getTotalScore(aiMatch.aiScores);
+  const scoreDiff = playerTotal - aiTotal;
 
   return (
-    <main className="app">
-      <header className="app-header">
-        <div className="header-brand">
-          <h1 className="app-title">追擊者 / Chaser</h1>
-          <span className="turn-badge" aria-live="polite">
-            {turnLabel}
-          </span>
-        </div>
-
-        <div className="header-actions">
-          <button
-            type="button"
-            className="btn btn--header home-btn"
-            onClick={(event) => handleModeSwitch(event, 'select')}
-          >
-            模式首頁 / Home
-          </button>
-
-          <div
-            className="segmented-control mode-switcher"
-            role="group"
-            aria-label="遊戲模式 / Game Mode"
-          >
-            <button
-              type="button"
-              className={
-                mode === 'solo'
-                  ? 'segmented-btn segmented-btn--active'
-                  : 'segmented-btn'
-              }
-              aria-pressed={mode === 'solo'}
-              onClick={(event) => handleModeSwitch(event, 'solo')}
-            >
-              單人 / Solo
-            </button>
-            <button
-              type="button"
-              className={
-                mode === 'vs-ai'
-                  ? 'segmented-btn segmented-btn--active'
-                  : 'segmented-btn'
-              }
-              aria-pressed={mode === 'vs-ai'}
-              onClick={(event) => handleModeSwitch(event, 'vs-ai')}
-            >
-              對戰 AI / Vs. AI
-            </button>
-          </div>
-
-          {!isVsAi ? (
-            <span className="best-badge" title="歷史個人最佳分數">
-              <span className="best-label">最佳紀錄 / Best</span>
-              <strong className="best-value">
-                {history.bestScore === null ? '—' : history.bestScore}
-              </strong>
-            </span>
-          ) : (
-            <span className="best-badge" title="對戰 AI 累計戰績">
-              <span className="best-label">戰績 / W-L-D</span>
-              <strong className="best-value">
-                {aiHistory.stats.wins}-{aiHistory.stats.losses}-
-                {aiHistory.stats.draws}
-              </strong>
-            </span>
-          )}
-
-          <button
-            type="button"
-            className="btn btn--header"
-            aria-expanded={isHistoryOpen}
-            aria-haspopup="dialog"
-            onClick={handleHistoryToggle}
-          >
-            {isVsAi ? '對戰紀錄 / History' : '歷史紀錄 / History'}
-          </button>
-
-          <button
-            type="button"
-            className="btn btn--header"
-            onClick={handleNewGameClick}
-          >
-            {isVsAi ? '新對戰 / New Match' : '新局 / New Game'}
-          </button>
-        </div>
-      </header>
-
-      {!isVsAi && state.phase === 'GAME_OVER' && (
-        <GameOverBanner
-          totalScore={getTotalScore(state.scores)}
-          isNewBest={isNewBest}
-          canUndo={canUndoScore(state)}
-          onUndoLastScore={handleSoloUndo}
-          onPlayAgain={startNewSoloGame}
+    <div className="tavern-viewport">
+      <main className="tavern-app">
+        <TopIconBar
+          roundLabel={roundLabel}
+          turnBadgeLabel={turnBadgeLabel}
+          turnBadgeVariant={turnBadgeVariant}
+          isCoachOpen={peekExpanded}
+          isRulesOpen={isRulesOpen}
+          isHistoryOpen={isHistoryOpen}
+          isSettingsOpen={isSettingsOpen}
+          onHome={(event) => handleModeSwitch(event, 'select')}
+          onToggleRules={handleToggleRules}
+          onToggleCoach={handleToggleCoach}
+          onToggleHistory={handleHistoryToggle}
+          onToggleSettings={handleToggleSettings}
         />
-      )}
 
-      {isVsAi && (
-        <MatchControlsBar
-          state={aiMatch}
-          speed={aiPrefs.aiSpeed}
-          onSelectDifficulty={handleSelectDifficulty}
-          onToggleSpeed={handleToggleAiSpeed}
-          onSkipAiTurn={handleSkipAiTurn}
-        />
-      )}
-
-      {isVsAi &&
-        aiMatch.phase === 'MATCH_OVER' &&
-        aiMatch.winner !== null && (
-          <MatchOverBanner
-            winner={aiMatch.winner}
-            playerTotal={getTotalScore(aiMatch.playerScores)}
-            aiTotal={getTotalScore(aiMatch.aiScores)}
-            difficulty={aiMatch.difficulty}
-            onRematch={() => startNewMatch(aiMatch.difficulty)}
-          />
+        {!isVsAi ? (
+          <section className="tavern-score-strip" aria-label="Score summary">
+            <div className="tavern-score-strip-solo">
+              <div className="tavern-stat-pair">
+                <span className="tavern-stat-label">SCORE</span>
+                <strong className="tavern-stat-num tavern-stat-num--gold">
+                  {soloTotal}
+                </strong>
+              </div>
+              <div className="tavern-stat-sep" aria-hidden="true" />
+              <div className="tavern-stat-pair">
+                <span className="tavern-stat-label">BEST</span>
+                <strong className="tavern-stat-num">
+                  {history.bestScore === null ? '—' : history.bestScore}
+                </strong>
+              </div>
+              <span className="tavern-solo-hint">
+                {state.phase === 'GAME_OVER'
+                  ? 'Final score'
+                  : state.phase === 'AWAITING_FIRST_ROLL'
+                    ? 'Roll to start'
+                    : 'Tap a gold cell'}
+              </span>
+            </div>
+          </section>
+        ) : (
+          <section className="tavern-score-strip" aria-label="Match scoreboard">
+            <div className="tavern-score-strip-match">
+              <div className="tavern-match-scores">
+                <span className="tavern-actor-score tavern-actor-score--you">
+                  YOU <strong>{playerTotal}</strong>
+                </span>
+                <span
+                  className={
+                    scoreDiff > 0
+                      ? 'tavern-diff-pill tavern-diff-pill--you'
+                      : scoreDiff < 0
+                        ? 'tavern-diff-pill tavern-diff-pill--ai'
+                        : 'tavern-diff-pill'
+                  }
+                >
+                  {scoreDiff > 0
+                    ? `+${scoreDiff}`
+                    : scoreDiff < 0
+                      ? `${scoreDiff}`
+                      : 'TIE'}
+                </span>
+                <span className="tavern-actor-score tavern-actor-score--ai">
+                  AI <strong>{aiTotal}</strong>
+                </span>
+                <span className="tavern-diff-tag">
+                  {aiMatch.difficulty === 'master' ? 'MST' : 'STD'}
+                </span>
+              </div>
+              <p className="tavern-ai-ticker" aria-live="polite">
+                {formatAiTicker(aiMatch)}
+              </p>
+            </div>
+          </section>
         )}
 
-      <DiceTray
-        mode={mode}
-        dice={isVsAi ? aiMatch.dice : state.dice}
-        locked={isVsAi ? aiMatch.locked : state.locked}
-        rollsUsed={isVsAi ? aiMatch.rollsUsed : state.rollsUsed}
-        isUnrolled={
-          isVsAi
-            ? aiMatch.phase === 'AWAITING_FIRST_ROLL'
-            : state.phase === 'AWAITING_FIRST_ROLL'
-        }
-        isGameOver={
-          isVsAi ? aiMatch.phase === 'MATCH_OVER' : state.phase === 'GAME_OVER'
-        }
-        isAiTurn={isAiTurn}
-        canRoll={activeCanRoll}
-        canToggle={activeCanToggle}
-        canUndo={activeCanUndo}
-        suggestedLocks={
-          peekExpanded &&
-          !isAiTurn &&
-          (isVsAi ? aiMatch.phase === 'IN_TURN' : state.phase === 'IN_TURN')
-            ? suggestedLocks
-            : null
-        }
-        onRoll={isVsAi ? handleMatchRoll : handleSoloRoll}
-        onToggleLock={isVsAi ? handleMatchToggleLock : handleSoloToggleLock}
-        onUndo={handleSoloUndo}
-      />
+        <div className="tavern-board-area">
+          {!isVsAi ? (
+            <ScorecardTable
+              state={state}
+              onCommitCategory={handleSoloCommitScore}
+              onRequestZeroConfirm={handleRequestZeroConfirm}
+            />
+          ) : (
+            <MatchScorecardTable
+              state={aiMatch}
+              onCommitCategory={handleMatchCommitScore}
+              onRequestZeroConfirm={handleRequestZeroConfirm}
+            />
+          )}
 
-      <ReviewBanner
-        evaluation={lastReview}
-        isEnabled={coachPrefs.reviewEnabled}
-      />
+          {!isVsAi && state.phase === 'GAME_OVER' && (
+            <div className="tavern-inline-gameover">
+              <GameOverBanner
+                totalScore={soloTotal}
+                isNewBest={isNewBest}
+                canUndo={canUndoScore(state)}
+                onUndoLastScore={handleSoloUndo}
+                onPlayAgain={startNewSoloGame}
+              />
+            </div>
+          )}
 
-      <CoachPanel
-        scores={isVsAi ? aiMatch.playerScores : state.scores}
-        dice={isVsAi ? aiMatch.dice : state.dice}
-        rollsUsed={isVsAi ? aiMatch.rollsUsed : state.rollsUsed}
-        phase={coachPhase}
-        isAiTurn={isAiTurn}
-        isExpanded={peekExpanded}
-        reviewEnabled={coachPrefs.reviewEnabled}
-        onToggleExpanded={handleTogglePeekExpanded}
-        onToggleReviewEnabled={handleToggleReviewEnabled}
-        onSuggestLocks={setSuggestedLocks}
-      />
+          {isVsAi &&
+            aiMatch.phase === 'MATCH_OVER' &&
+            aiMatch.winner !== null && (
+              <div className="tavern-inline-gameover">
+                <MatchOverBanner
+                  winner={aiMatch.winner}
+                  playerTotal={playerTotal}
+                  aiTotal={aiTotal}
+                  difficulty={aiMatch.difficulty}
+                  onRematch={() => startNewMatch(aiMatch.difficulty)}
+                />
+              </div>
+            )}
 
-      {!isVsAi ? (
-        <ScorecardTable
-          state={state}
-          onCommitCategory={handleSoloCommitScore}
-          onRequestZeroConfirm={handleRequestZeroConfirm}
+          <ReviewBanner
+            evaluation={lastReview}
+            isEnabled={coachPrefs.reviewEnabled}
+            onDismiss={handleDismissReview}
+          />
+        </div>
+
+        <DiceTray
+          mode={mode}
+          dice={isVsAi ? aiMatch.dice : state.dice}
+          locked={isVsAi ? aiMatch.locked : state.locked}
+          rollsUsed={isVsAi ? aiMatch.rollsUsed : state.rollsUsed}
+          isUnrolled={
+            isVsAi
+              ? aiMatch.phase === 'AWAITING_FIRST_ROLL'
+              : state.phase === 'AWAITING_FIRST_ROLL'
+          }
+          isGameOver={
+            isVsAi ? aiMatch.phase === 'MATCH_OVER' : state.phase === 'GAME_OVER'
+          }
+          isAiTurn={isAiTurn}
+          canRoll={activeCanRoll}
+          canToggle={activeCanToggle}
+          canUndo={activeCanUndo}
+          suggestedLocks={
+            !isAiTurn &&
+            (isVsAi ? aiMatch.phase === 'IN_TURN' : state.phase === 'IN_TURN')
+              ? suggestedLocks
+              : null
+          }
+          onRoll={isVsAi ? handleMatchRoll : handleSoloRoll}
+          onToggleLock={isVsAi ? handleMatchToggleLock : handleSoloToggleLock}
+          onUndo={handleSoloUndo}
+          onSkipAiTurn={isVsAi ? handleSkipAiTurn : undefined}
+          onNewGame={
+            isVsAi
+              ? () => startNewMatch(aiMatch.difficulty)
+              : startNewSoloGame
+          }
         />
-      ) : (
-        <MatchScorecardTable
-          state={aiMatch}
-          onCommitCategory={handleMatchCommitScore}
-          onRequestZeroConfirm={handleRequestZeroConfirm}
+
+        <RulesModal isOpen={isRulesOpen} onClose={handleCloseRules} />
+
+        <SettingsSheet
+          isOpen={isSettingsOpen}
+          mode={mode}
+          aiDifficulty={aiMatch.difficulty}
+          aiSpeed={aiPrefs.aiSpeed}
+          onClose={handleCloseSettings}
+          onSelectMode={handleModeSwitch}
+          onSelectDifficulty={handleSelectDifficulty}
+          onToggleSpeed={handleToggleAiSpeed}
+          onNewGame={handleNewGameClick}
         />
-      )}
 
-      <ConfirmModal
-        isOpen={zeroMeta !== null}
-        title="確認填入 0 分 / Confirm 0 Points"
-        message={
-          zeroMeta !== null
-            ? `確定將「${zeroMeta.zhLabel} / ${zeroMeta.enLabel}」填入 0 分？ / Confirm 0 points for ${zeroMeta.enLabel}?`
-            : ''
-        }
-        confirmLabel="確認填 0 / Confirm"
-        cancelLabel="取消 / Cancel"
-        onConfirm={handleConfirmZero}
-        onCancel={handleCancelZero}
-      />
-
-      <ConfirmModal
-        isOpen={isNewGameConfirmOpen}
-        title={
-          isVsAi
-            ? '開始新對戰 / Start New Match'
-            : '開始新局 / Start New Game'
-        }
-        message={
-          isVsAi
-            ? '目前對戰尚有進度，確定要放棄並開始新對戰嗎？ / Current match is in progress. Discard it and start a new match?'
-            : '目前對局尚有進度，確定要放棄並開始新的一局嗎？ / Current game is in progress. Discard it and start a new game?'
-        }
-        confirmLabel={isVsAi ? '確定開新對戰 / New Match' : '確定開新局 / New Game'}
-        cancelLabel="取消 / Cancel"
-        onConfirm={handleConfirmNewGame}
-        onCancel={handleCancelNewGame}
-      />
-
-      <ConfirmModal
-        isOpen={pendingDifficulty !== null}
-        title="切換難度並開始新對戰 / Change Difficulty"
-        message={`目前對戰尚有進度，確定要放棄並切換至「${pendingDifficultyLabel}」開始新對戰嗎？ / Discard current match and start a new ${pendingDifficultyLabel} match?`}
-        confirmLabel="切換並開新對戰 / Switch"
-        cancelLabel="取消 / Cancel"
-        onConfirm={handleConfirmDifficulty}
-        onCancel={handleCancelDifficulty}
-      />
-
-      {!isVsAi ? (
-        <HistoryDrawer
-          isOpen={isHistoryOpen}
-          history={history}
-          onClose={handleCloseHistory}
+        <CoachPanel
+          scores={isVsAi ? aiMatch.playerScores : state.scores}
+          dice={isVsAi ? aiMatch.dice : state.dice}
+          rollsUsed={isVsAi ? aiMatch.rollsUsed : state.rollsUsed}
+          phase={coachPhase}
+          isAiTurn={isAiTurn}
+          isExpanded={peekExpanded}
+          reviewEnabled={coachPrefs.reviewEnabled}
+          onClose={handleCloseCoach}
+          onToggleReviewEnabled={handleToggleReviewEnabled}
+          onSuggestLocks={setSuggestedLocks}
         />
-      ) : (
-        <MatchHistoryDrawer
-          isOpen={isHistoryOpen}
-          history={aiHistory}
-          onClose={handleCloseHistory}
+
+        <ConfirmModal
+          isOpen={zeroMeta !== null}
+          title="Confirm 0 Points"
+          message={
+            zeroMeta !== null
+              ? `Score 0 points for ${zeroMeta.label}?`
+              : ''
+          }
+          confirmLabel="Confirm 0"
+          cancelLabel="Cancel"
+          onConfirm={handleConfirmZero}
+          onCancel={handleCancelZero}
         />
-      )}
-    </main>
+
+        <ConfirmModal
+          isOpen={isNewGameConfirmOpen}
+          title={isVsAi ? 'Start New Match' : 'Start New Game'}
+          message={
+            isVsAi
+              ? 'Discard current match progress and start a new match?'
+              : 'Discard current game progress and start a new game?'
+          }
+          confirmLabel={isVsAi ? 'New Match' : 'New Game'}
+          cancelLabel="Cancel"
+          onConfirm={handleConfirmNewGame}
+          onCancel={handleCancelNewGame}
+        />
+
+        <ConfirmModal
+          isOpen={pendingDifficulty !== null}
+          title="Change AI Difficulty"
+          message={`Discard current match and start a new ${pendingDifficultyLabel} match?`}
+          confirmLabel="Switch"
+          cancelLabel="Cancel"
+          onConfirm={handleConfirmDifficulty}
+          onCancel={handleCancelDifficulty}
+        />
+
+        {!isVsAi ? (
+          <HistoryDrawer
+            isOpen={isHistoryOpen}
+            history={history}
+            onClose={handleCloseHistory}
+          />
+        ) : (
+          <MatchHistoryDrawer
+            isOpen={isHistoryOpen}
+            history={aiHistory}
+            onClose={handleCloseHistory}
+          />
+        )}
+      </main>
+    </div>
   );
 }

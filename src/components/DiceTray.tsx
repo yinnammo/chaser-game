@@ -17,6 +17,8 @@ export interface DiceTrayProps {
   onRoll: () => void;
   onToggleLock: (index: DieIndex) => void;
   onUndo: () => void;
+  onSkipAiTurn?: () => void;
+  onNewGame?: () => void;
 }
 
 const DIE_INDICES: readonly DieIndex[] = [0, 1, 2, 3, 4];
@@ -42,6 +44,8 @@ export function DiceTray({
   onRoll,
   onToggleLock,
   onUndo,
+  onSkipAiTurn,
+  onNewGame,
 }: DiceTrayProps) {
   const isVsAi = mode === 'vs-ai';
   const rollsRemaining = isGameOver ? 0 : 3 - rollsUsed;
@@ -55,36 +59,34 @@ export function DiceTray({
     locked[3] &&
     locked[4];
 
-  let rollHint: string;
+  let primaryLabel: string;
+  let primaryDisabled: boolean;
+  let isPrimaryNewGame = false;
+
   if (isGameOver) {
-    rollHint = isVsAi
-      ? '對戰已結束，點擊「再戰一局 / Rematch」開始新對戰。'
-      : '本局已結束，請開始新局或撤回最後填格。';
+    primaryLabel = isVsAi ? 'NEW MATCH' : 'PLAY AGAIN';
+    primaryDisabled = !onNewGame;
+    isPrimaryNewGame = true;
   } else if (isAiTurn) {
-    rollHint = 'AI 回合進行中，骰子鎖定與擲骰暫停操作。';
+    primaryLabel = 'AI TURN...';
+    primaryDisabled = true;
   } else if (!isUnrolled && rollsUsed === 3) {
-    rollHint = '本回合 3 次擲骰已用盡，請選擇計分格填寫。';
+    primaryLabel = 'PICK A SCORE';
+    primaryDisabled = true;
   } else if (!canRoll && allLocked) {
-    rollHint = '已鎖定全部 5 顆骰子，請先解鎖至少 1 顆再擲骰。';
-  } else if (isUnrolled) {
-    rollHint = '點擊「擲骰」或按 Space 開始本回合。';
+    primaryLabel = 'UNLOCK A DIE';
+    primaryDisabled = true;
   } else {
-    rollHint = '點擊骰子或按 1–5 鎖定要保留的點數，未鎖定者將於下次重擲。';
+    primaryLabel = `ROLL · ${rollsRemaining} LEFT`;
+    primaryDisabled = !canRoll;
   }
 
-  let undoTooltip: string;
-  if (isVsAi) {
-    undoTooltip = '對戰模式不支援撤回 / Undo disabled in Vs. AI';
-  } else if (canUndo) {
-    undoTooltip = '撤回上一步填格並恢復該回合骰面（快捷鍵：Z / Ctrl+Z）';
-  } else if (!isUnrolled && !isGameOver) {
-    undoTooltip = '擲骰後不可撤回上一步填格（防刷骰規則）';
-  } else {
-    undoTooltip = '目前沒有可撤回的填格';
-  }
-
-  const handleRollClick = (event: MouseEvent<HTMLButtonElement>) => {
+  const handlePrimaryClick = (event: MouseEvent<HTMLButtonElement>) => {
     blurOnPointerClick(event);
+    if (isPrimaryNewGame && onNewGame) {
+      onNewGame();
+      return;
+    }
     onRoll();
   };
 
@@ -93,22 +95,16 @@ export function DiceTray({
     onUndo();
   };
 
-  return (
-    <section className="dice-tray" aria-label="骰子盤 / Dice Tray">
-      <div className="dice-tray-header">
-        <span className="section-title">
-          {isAiTurn ? '骰子區 / Dice (AI 回合)' : '骰子區 / Dice'}
-        </span>
-        <span className="rolls-meta">
-          {isGameOver
-            ? isVsAi
-              ? '對戰結束 / Match Over'
-              : '本局結束 / Game Over'
-            : `已擲 ${rollsUsed} / 3 次`}
-        </span>
-      </div>
+  const handleSkipClick = (event: MouseEvent<HTMLButtonElement>) => {
+    blurOnPointerClick(event);
+    if (onSkipAiTurn) {
+      onSkipAiTurn();
+    }
+  };
 
-      <div className="dice-row" role="group" aria-label="5 顆骰子">
+  return (
+    <section className="tavern-dice-dock" aria-label="Dice Tray">
+      <div className="tavern-dice-row" role="group" aria-label="5 Dice">
         {DIE_INDICES.map((index) => (
           <DieFace
             key={index}
@@ -123,51 +119,38 @@ export function DiceTray({
         ))}
       </div>
 
-      <div className="dice-controls">
+      <div className="tavern-action-row">
         <button
           type="button"
-          className="btn btn--primary"
-          disabled={!canRoll}
-          onClick={handleRollClick}
+          className="tavern-roll-btn"
+          disabled={primaryDisabled}
+          onClick={handlePrimaryClick}
         >
-          {`擲骰 / Roll (剩餘 ${rollsRemaining} 次)`}
+          {primaryLabel}
         </button>
 
-        {!isVsAi && (
+        {!isVsAi ? (
           <button
             type="button"
-            className="btn btn--secondary"
+            className="tavern-secondary-btn"
             disabled={!canUndo}
-            title={undoTooltip}
+            title={canUndo ? 'Undo last score (Z)' : 'No score to undo'}
             onClick={handleUndoClick}
           >
-            撤回上步填格 / Undo
+            Undo
+          </button>
+        ) : (
+          <button
+            type="button"
+            className="tavern-secondary-btn"
+            disabled={!isAiTurn}
+            title={isAiTurn ? 'Skip AI turn animation' : 'Available during AI turn'}
+            onClick={handleSkipClick}
+          >
+            Skip
           </button>
         )}
-
-        {isVsAi && (
-          <span className="vs-ai-undo-note" title={undoTooltip}>
-            對戰模式不支援撤回 / Undo disabled
-          </span>
-        )}
       </div>
-
-      <p className="dice-hint" aria-live="polite">
-        {rollHint}
-      </p>
-
-      <p className="shortcut-legend">
-        {isVsAi ? (
-          <>
-            快捷鍵：<kbd>Space</kbd> 擲骰 · <kbd>1</kbd>–<kbd>5</kbd> 鎖定骰子（AI 回合與撤回鍵已停用）
-          </>
-        ) : (
-          <>
-            快捷鍵：<kbd>Space</kbd> 擲骰 · <kbd>1</kbd>–<kbd>5</kbd> 鎖定骰子 ·{' '}
-            <kbd>Z</kbd> / <kbd>Ctrl+Z</kbd> 撤回
-          </>
-        )}
-      </p>
     </section>
   );
 }

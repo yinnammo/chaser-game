@@ -36,26 +36,27 @@ export function formatTurnActionLabel(action: TurnAction): {
     const keepCount = action.keepValues.length;
     if (keepCount === 0) {
       return {
-        zh: '全重擲（5 顆）',
+        zh: 'Reroll all 5',
         en: 'Reroll all 5',
       };
     }
     const rerollCount = 5 - keepCount;
     const keptText = action.keepValues.join(', ');
+    const text = `Keep [${keptText}], reroll ${rerollCount}`;
     return {
-      zh: `保留 [${keptText}] 重擲 ${rerollCount} 顆`,
-      en: `Keep [${keptText}], reroll ${rerollCount}`,
+      zh: text,
+      en: text,
     };
   }
 
   const meta = CATEGORY_META[action.category];
+  const text = `Score ${meta.label} (${action.immediateScore} pts)`;
   return {
-    zh: `填入「${meta.zhLabel}」(${action.immediateScore} 分)`,
-    en: `Score ${meta.enLabel} (${action.immediateScore} pts)`,
+    zh: text,
+    en: text,
   };
 }
 
 export function formatTurnActionInline(action: TurnAction): string {
-  const { zh, en } = formatTurnActionLabel(action);
-  return `${zh} / ${en}`;
+  return formatTurnActionLabel(action).en;
 }

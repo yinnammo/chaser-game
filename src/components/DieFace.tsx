@@ -58,22 +58,23 @@ export function DieFace({
 }: DieFaceProps) {
   const keyNumber = index + 1;
   const pips = PIP_POSITIONS[value];
-  const showSuggested = !isUnrolled && isSuggested;
+  const showSuggestedBadge = !isUnrolled && isSuggested && !isLocked;
+  const showHeldBadge = !isUnrolled && isLocked;
 
   const ariaLabel = isUnrolled
-    ? `骰子 ${keyNumber}，尚未擲出`
-    : `骰子 ${keyNumber}，點數 ${value}，${isLocked ? '已鎖定' : '未鎖定'}${showSuggested ? '，建議保留' : ''}`;
+    ? `Die ${keyNumber}, not rolled`
+    : `Die ${keyNumber}, value ${value}, ${isLocked ? 'held' : 'unlocked'}${showSuggestedBadge ? ', coach suggested keep' : ''}`;
 
-  const classNames = ['die-card'];
+  const classNames = ['tavern-die'];
   if (isUnrolled) {
-    classNames.push('die-card--unrolled');
+    classNames.push('tavern-die--unrolled');
   } else if (isLocked) {
-    classNames.push('die-card--locked');
+    classNames.push('tavern-die--locked');
   } else {
-    classNames.push('die-card--unlocked');
+    classNames.push('tavern-die--unlocked');
   }
-  if (showSuggested) {
-    classNames.push('die-card--suggested');
+  if (showSuggestedBadge) {
+    classNames.push('tavern-die--suggested');
   }
 
   const handleClick = (event: MouseEvent<HTMLButtonElement>) => {
@@ -82,12 +83,6 @@ export function DieFace({
     }
     onToggle(index);
   };
-
-  const statusText = isUnrolled
-    ? '待擲 / IDLE'
-    : isLocked
-      ? '已鎖定 / LOCKED'
-      : '點擊鎖定';
 
   return (
     <button
@@ -98,45 +93,62 @@ export function DieFace({
       disabled={!canToggle}
       onClick={handleClick}
     >
-      <span className="die-keycap" aria-hidden="true">
-        {keyNumber}
+      <span className="tavern-die-slot-top" aria-hidden="true">
+        {showSuggestedBadge && (
+          <span className="tavern-die-keep-badge">KEEP ▼</span>
+        )}
       </span>
 
-      {showSuggested && (
-        <span className="die-suggested-tag" aria-hidden="true">
-          建議保留
+      <span className="tavern-die-face-wrap">
+        <span className="tavern-die-key" aria-hidden="true">
+          {keyNumber}
         </span>
-      )}
 
-      <svg
-        className="die-svg"
-        viewBox="0 0 100 100"
-        width="64"
-        height="64"
-        aria-hidden="true"
-        focusable="false"
-      >
-        <rect
-          x="4"
-          y="4"
-          width="92"
-          height="92"
-          rx="14"
-          className="die-svg-bg"
-        />
-        {pips.map(([cx, cy]) => (
-          <circle
-            key={`${cx}-${cy}`}
-            cx={cx}
-            cy={cy}
-            r="9.5"
-            className="die-svg-pip"
+        <svg
+          className="tavern-die-svg"
+          viewBox="0 0 100 100"
+          aria-hidden="true"
+          focusable="false"
+        >
+          <rect
+            x="3"
+            y="3"
+            width="94"
+            height="94"
+            rx="18"
+            className="tavern-die-bg"
           />
-        ))}
-      </svg>
+          {!isUnrolled &&
+            pips.map(([cx, cy]) => (
+              <circle
+                key={`${cx}-${cy}`}
+                cx={cx}
+                cy={cy}
+                r={value === 1 ? '11.5' : '9.5'}
+                className={
+                  value === 1
+                    ? 'tavern-die-pip tavern-die-pip--ace'
+                    : 'tavern-die-pip'
+                }
+              />
+            ))}
+          {isUnrolled && (
+            <text
+              x="50"
+              y="62"
+              textAnchor="middle"
+              className="tavern-die-placeholder"
+            >
+              ?
+            </text>
+          )}
+        </svg>
+      </span>
 
-      <span className="die-status" aria-hidden="true">
-        {statusText}
+      <span className="tavern-die-slot-bottom" aria-hidden="true">
+        {showHeldBadge && (
+          <span className="tavern-die-held-badge">HELD</span>
+        )}
       </span>
     </button>
   );

@@ -1,4 +1,4 @@
-:root {
+﻿:root {
   --bg: #ffffff;
   --surface: #f8f8f8;
   --surface-muted: #f2f2f2;
@@ -1867,5 +1867,1282 @@ kbd {
 
   .mode-card {
     padding: 1.25rem;
+  }
+}
+
+/* ============================================================================
+   Warm Wood & Cardstock — Slice R-1 Bright One-Screen Board Theme
+   ============================================================================ */
+
+:root {
+  --cw-backdrop: #eae3d5;
+  --cw-board: #f6f2ea;
+  --cw-card: #ffffff;
+  --cw-border: #e5dfd3;
+  --cw-divider: #efeae0;
+  --cw-ink: #1c1917;
+  --cw-muted: #78716c;
+  --cw-soft-bg: #f5f5f4;
+  --cw-soft-ink: #a8a29e;
+  --cw-amber-bg: #fef3c7;
+  --cw-amber: #f59e0b;
+  --cw-amber-strong: #d97706;
+  --cw-amber-ink: #b45309;
+  --cw-ai-bg: #e0f2fe;
+  --cw-ai-ink: #0284c7;
+  --cw-ai-muted: #7dd3fc;
+  --cw-coach: #0d9488;
+  --cw-danger: #dc2626;
+}
+
+.tavern-viewport {
+  min-height: 100dvh;
+  background-color: var(--cw-backdrop);
+  display: flex;
+  justify-content: center;
+  align-items: stretch;
+  overflow-x: hidden;
+}
+
+.tavern-app {
+  position: relative;
+  width: 100%;
+  max-width: 520px;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: max(8px, env(safe-area-inset-top)) 10px max(10px, env(safe-area-inset-bottom));
+  background-color: var(--cw-board);
+  color: var(--cw-ink);
+  border-inline: 1px solid var(--cw-border);
+  box-shadow: 0 20px 50px rgba(28, 25, 23, 0.1);
+}
+
+/* Top Compact Icon Bar */
+.tavern-topbar {
+  flex: 0 0 auto;
+  height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.tavern-topbar-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.tavern-topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+
+.tavern-icon-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid var(--cw-border);
+  background: var(--cw-card);
+  color: var(--cw-ink);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.05);
+  transition:
+    background-color 120ms ease,
+    border-color 120ms ease,
+    color 120ms ease;
+}
+
+.tavern-icon-btn:hover {
+  border-color: var(--cw-amber);
+  color: var(--cw-amber-ink);
+}
+
+.tavern-icon-btn--active {
+  background: var(--cw-amber-bg);
+  border-color: var(--cw-amber);
+  color: var(--cw-amber-ink);
+}
+
+.tavern-icon-btn:focus-visible {
+  outline: 2px solid var(--cw-amber-strong);
+  outline-offset: 2px;
+}
+
+.tavern-round-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  padding: 4px 9px;
+  border-radius: 999px;
+  background: var(--cw-card);
+  border: 1px solid var(--cw-border);
+  color: var(--cw-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.tavern-turn-badge {
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  padding: 4px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.tavern-turn-badge--player {
+  background: var(--cw-amber-bg);
+  color: var(--cw-amber-ink);
+}
+
+.tavern-turn-badge--ai {
+  background: var(--cw-ai-bg);
+  color: var(--cw-ai-ink);
+}
+
+.tavern-turn-badge--over {
+  background: var(--cw-soft-bg);
+  color: var(--cw-muted);
+}
+
+/* Compact Score & Live Ticker Strip */
+.tavern-score-strip {
+  flex: 0 0 auto;
+  border-radius: 12px;
+  background: var(--cw-card);
+  border: 1px solid var(--cw-border);
+  padding: 7px 12px;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+}
+
+.tavern-score-strip-solo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 26px;
+}
+
+.tavern-stat-pair {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+}
+
+.tavern-stat-label {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  color: var(--cw-muted);
+}
+
+.tavern-stat-num {
+  font-size: 1.15rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: var(--cw-ink);
+}
+
+.tavern-stat-num--gold {
+  color: var(--cw-amber-ink);
+}
+
+.tavern-stat-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--cw-border);
+}
+
+.tavern-solo-hint {
+  margin-left: auto;
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--cw-muted);
+  white-space: nowrap;
+}
+
+.tavern-score-strip-match {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tavern-match-scores {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-variant-numeric: tabular-nums;
+}
+
+.tavern-actor-score {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.tavern-actor-score strong {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.tavern-actor-score--you {
+  color: var(--cw-amber-ink);
+}
+
+.tavern-actor-score--ai {
+  color: var(--cw-ai-ink);
+}
+
+.tavern-diff-pill {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--cw-soft-bg);
+  color: var(--cw-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tavern-diff-pill--you {
+  background: var(--cw-amber-bg);
+  color: var(--cw-amber-ink);
+}
+
+.tavern-diff-pill--ai {
+  background: var(--cw-ai-bg);
+  color: var(--cw-ai-ink);
+}
+
+.tavern-diff-tag {
+  margin-left: auto;
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: var(--cw-board);
+  color: var(--cw-muted);
+}
+
+.tavern-ai-ticker {
+  margin: 0;
+  height: 18px;
+  line-height: 18px;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--cw-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Board Area & Crisp Fixed-Height 6x2 Scorecard */
+.tavern-board-area {
+  position: relative;
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.tavern-scorecard {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.tavern-scorecard-cols {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tavern-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.tavern-col-head {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 8px;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: var(--cw-muted);
+}
+
+.tavern-col-head--match {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26px 34px;
+  gap: 2px;
+  padding: 0 2px 0 6px;
+  align-items: center;
+}
+
+.tavern-col-actor {
+  text-align: center;
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.tavern-col-actor--you {
+  color: var(--cw-amber-ink);
+}
+
+.tavern-col-actor--ai {
+  color: var(--cw-ai-ink);
+}
+
+.tavern-col-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+/* Single-Layer White Row Cards (fixed compact 44px height) */
+.tavern-match-row {
+  min-width: 0;
+  height: 44px;
+  border-radius: 10px;
+  background: var(--cw-card);
+  border: 1px solid var(--cw-border);
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 34px;
+  align-items: stretch;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+}
+
+.tavern-cell {
+  width: 100%;
+  min-width: 0;
+  height: 44px;
+  border-radius: 10px;
+  border: 1px solid var(--cw-border);
+  background: var(--cw-card);
+  color: var(--cw-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 9px;
+  gap: 4px;
+  text-align: left;
+  font-variant-numeric: tabular-nums;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.04);
+  transition:
+    transform 80ms ease,
+    border-color 120ms ease,
+    background-color 120ms ease;
+}
+
+.tavern-cell--player {
+  height: 100%;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 0 7px 0 8px;
+}
+
+.tavern-cell-label {
+  min-width: 0;
+  font-size: 0.83rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tavern-cell-value {
+  flex: 0 0 auto;
+  min-width: 24px;
+  text-align: right;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.tavern-cell--empty {
+  color: var(--cw-muted);
+}
+
+.tavern-cell--empty .tavern-cell-value {
+  color: #c8c1b6;
+  font-weight: 600;
+}
+
+.tavern-cell--committed {
+  background: var(--cw-card);
+  color: var(--cw-ink);
+}
+
+.tavern-cell--committed-zero .tavern-cell-value {
+  color: var(--cw-soft-ink);
+}
+
+button.tavern-cell {
+  cursor: pointer;
+}
+
+button.tavern-cell:active {
+  transform: scale(0.985);
+}
+
+button.tavern-cell:focus-visible {
+  outline: 2px solid var(--cw-amber-strong);
+  outline-offset: -2px;
+}
+
+/* Playable >0 Preview: bright warm amber */
+.tavern-cell--preview {
+  background: var(--cw-amber-bg);
+  border-color: var(--cw-amber);
+  color: var(--cw-ink);
+}
+
+.tavern-cell--player.tavern-cell--preview {
+  box-shadow: inset 0 0 0 1.5px var(--cw-amber);
+}
+
+.tavern-cell--preview .tavern-cell-value {
+  color: var(--cw-amber-ink);
+  font-weight: 800;
+}
+
+.tavern-cell--preview:hover {
+  background: #fde68a;
+}
+
+/* Zero-Score Preview: calm muted gray (no harsh red outline) */
+.tavern-cell--preview-zero {
+  background: var(--cw-soft-bg);
+  border-color: var(--cw-border);
+  color: var(--cw-muted);
+}
+
+.tavern-cell--preview-zero .tavern-cell-value {
+  color: var(--cw-soft-ink);
+  font-weight: 600;
+}
+
+.tavern-cell--preview-zero:hover {
+  background: #e7e5e4;
+  color: var(--cw-ink);
+}
+
+/* AI Integrated Score Region (right side of same white card) */
+.tavern-ai-cell {
+  position: relative;
+  min-width: 0;
+  height: 100%;
+  border-left: 1px solid var(--cw-divider);
+  background: #faf9f7;
+  color: #c8c1b6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.92rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.tavern-ai-cell--committed {
+  background: #f0f9ff;
+  color: var(--cw-ai-ink);
+}
+
+.tavern-ai-cell--zero {
+  background: var(--cw-soft-bg);
+  color: var(--cw-soft-ink);
+}
+
+.tavern-ai-cell--latest {
+  background: var(--cw-ai-bg);
+  color: var(--cw-ai-ink);
+  font-weight: 800;
+}
+
+.tavern-ai-latest-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: var(--cw-ai-ink);
+}
+
+/* Floating Non-Pushing Review Toast */
+.tavern-review-toast {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  bottom: 2px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px;
+  border-radius: 999px;
+  background: var(--cw-card);
+  border: 1.5px solid var(--cw-border);
+  box-shadow: 0 8px 20px rgba(28, 25, 23, 0.14);
+  color: var(--cw-ink);
+  font-size: 0.74rem;
+}
+
+.tavern-review-toast--optimal {
+  border-color: var(--cw-coach);
+}
+
+.tavern-review-toast--minor {
+  border-color: var(--cw-amber);
+}
+
+.tavern-review-toast--mistake {
+  border-color: #f87171;
+}
+
+.tavern-review-content {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tavern-review-tier {
+  font-weight: 800;
+  flex-shrink: 0;
+}
+
+.tavern-review-toast--optimal .tavern-review-tier {
+  color: var(--cw-coach);
+}
+
+.tavern-review-toast--minor .tavern-review-tier {
+  color: var(--cw-amber-ink);
+}
+
+.tavern-review-toast--mistake .tavern-review-tier {
+  color: var(--cw-danger);
+}
+
+.tavern-review-delta {
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+
+.tavern-review-best {
+  color: var(--cw-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tavern-review-close {
+  flex: 0 0 auto;
+  width: 22px;
+  height: 22px;
+  border-radius: 999px;
+  border: none;
+  background: var(--cw-soft-bg);
+  color: var(--cw-ink);
+  font-size: 0.95rem;
+  line-height: 1;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.tavern-review-close:hover {
+  background: #e7e5e4;
+}
+
+/* Inline Game-Over Overlay (R-1 safe framing until R-2 restyle) */
+.tavern-inline-gameover {
+  position: absolute;
+  inset: 8px;
+  z-index: 25;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.tavern-inline-gameover > * {
+  pointer-events: auto;
+  width: 100%;
+  box-shadow: 0 18px 40px rgba(28, 25, 23, 0.22);
+}
+
+/* Bottom Dice Dock — Larger, Clearer Tactile Dice */
+.tavern-dice-dock {
+  flex: 0 0 auto;
+  background: var(--cw-card);
+  border: 1px solid var(--cw-border);
+  border-radius: 14px;
+  padding: 8px 10px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 4px 12px rgba(28, 25, 23, 0.06);
+}
+
+.tavern-dice-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.tavern-die {
+  border: none;
+  background: transparent;
+  padding: 0;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+
+.tavern-die:disabled {
+  cursor: default;
+}
+
+.tavern-die:focus-visible {
+  outline: 2px solid var(--cw-amber-strong);
+  outline-offset: 2px;
+  border-radius: 10px;
+}
+
+.tavern-die-slot-top,
+.tavern-die-slot-bottom {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Coach KEEP ▼ Pill (distinct teal above unlocked die) */
+.tavern-die-keep-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cw-coach);
+  color: #ffffff;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  padding: 3px 5px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 4px rgba(13, 148, 136, 0.3);
+}
+
+/* Player HELD Pill (solid amber underneath locked die) */
+.tavern-die-held-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--cw-amber-strong);
+  color: #ffffff;
+  font-size: 0.58rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  line-height: 1;
+  padding: 3px 7px;
+  border-radius: 999px;
+  white-space: nowrap;
+}
+
+.tavern-die-face-wrap {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tavern-die--locked .tavern-die-face-wrap {
+  transform: translateY(-6px);
+}
+
+.tavern-die-svg {
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 3px 0 rgba(28, 25, 23, 0.14));
+}
+
+.tavern-die-bg {
+  fill: #ffffff;
+  stroke: #d6cfc2;
+  stroke-width: 3.5;
+}
+
+.tavern-die--locked .tavern-die-bg {
+  stroke: var(--cw-amber-strong);
+  stroke-width: 6.5;
+}
+
+.tavern-die-pip {
+  fill: var(--cw-ink);
+}
+
+.tavern-die-pip--ace {
+  fill: #b91c1c;
+}
+
+.tavern-die-placeholder {
+  fill: var(--cw-soft-ink);
+  font-size: 46px;
+  font-weight: 800;
+}
+
+.tavern-die--unrolled .tavern-die-bg {
+  fill: var(--cw-soft-bg);
+  stroke: #d6cfc2;
+  stroke-dasharray: 8 6;
+}
+
+.tavern-die-key {
+  display: none;
+  position: absolute;
+  top: -4px;
+  left: -4px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  color: var(--cw-muted);
+  background: var(--cw-board);
+  border: 1px solid var(--cw-border);
+  border-radius: 4px;
+  padding: 0 3px;
+  line-height: 1.3;
+  z-index: 2;
+}
+
+@media (min-width: 641px) {
+  .tavern-die-key {
+    display: inline-block;
+  }
+}
+
+.tavern-action-row {
+  display: flex;
+  align-items: stretch;
+  gap: 8px;
+  height: 44px;
+}
+
+.tavern-roll-btn {
+  flex: 1 1 auto;
+  min-width: 0;
+  border: none;
+  border-radius: 10px;
+  background: var(--cw-amber-strong);
+  color: #ffffff;
+  font-size: 0.96rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  cursor: pointer;
+  box-shadow: 0 3px 0 #b45309;
+  transition:
+    transform 80ms ease,
+    filter 120ms ease;
+}
+
+.tavern-roll-btn:hover:not(:disabled) {
+  filter: brightness(1.06);
+}
+
+.tavern-roll-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #b45309;
+}
+
+.tavern-roll-btn:disabled {
+  background: #e7e5e4;
+  color: #a8a29e;
+  box-shadow: none;
+  cursor: not-allowed;
+}
+
+.tavern-roll-btn:focus-visible {
+  outline: 2px solid var(--cw-ink);
+  outline-offset: 2px;
+}
+
+.tavern-secondary-btn {
+  flex: 0 0 72px;
+  border-radius: 10px;
+  border: 1px solid var(--cw-border);
+  background: var(--cw-board);
+  color: var(--cw-ink);
+  font-size: 0.84rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tavern-secondary-btn:hover:not(:disabled) {
+  border-color: var(--cw-amber);
+  color: var(--cw-amber-ink);
+}
+
+.tavern-secondary-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Modals & Sheets (Rules, Settings, Coach) */
+.tavern-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background: rgba(28, 25, 23, 0.45);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 14px;
+}
+
+.tavern-modal {
+  width: 100%;
+  max-width: 440px;
+  max-height: calc(100dvh - 28px);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  border-radius: 16px;
+  background: var(--cw-card);
+  border: 1px solid var(--cw-border);
+  color: var(--cw-ink);
+  box-shadow: 0 24px 56px rgba(28, 25, 23, 0.25);
+}
+
+.tavern-modal--compact {
+  max-width: 360px;
+}
+
+.tavern-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--cw-divider);
+}
+
+.tavern-modal-title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--cw-ink);
+}
+
+.tavern-modal-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  border: 1px solid var(--cw-border);
+  background: var(--cw-board);
+  color: var(--cw-ink);
+  font-size: 1.2rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.tavern-modal-close:hover {
+  border-color: var(--cw-amber);
+}
+
+.tavern-modal-body {
+  padding: 14px 16px 18px;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* Rules Modal */
+.rules-callout {
+  background: var(--cw-board);
+  border: 1px solid var(--cw-border);
+  border-radius: 10px;
+  padding: 10px 12px;
+  font-size: 0.8rem;
+}
+
+.rules-callout strong {
+  color: var(--cw-amber-ink);
+}
+
+.rules-callout ul {
+  margin: 6px 0 0;
+  padding-left: 16px;
+  color: var(--cw-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.rules-group-title {
+  margin: 0 0 6px;
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--cw-amber-ink);
+}
+
+.rules-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.rules-list-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 6px 10px;
+  border-radius: 8px;
+  background: var(--cw-board);
+  font-size: 0.8rem;
+}
+
+.rules-cat-name {
+  font-weight: 700;
+  color: var(--cw-ink);
+}
+
+.rules-cat-desc {
+  color: var(--cw-muted);
+  text-align: right;
+}
+
+/* Settings Sheet */
+.settings-body {
+  gap: 12px;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.settings-label {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: var(--cw-ink);
+}
+
+.tavern-segmented {
+  display: inline-flex;
+  border-radius: 8px;
+  border: 1px solid var(--cw-border);
+  overflow: hidden;
+}
+
+.tavern-seg-btn {
+  border: none;
+  background: var(--cw-board);
+  color: var(--cw-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  padding: 6px 12px;
+  cursor: pointer;
+}
+
+.tavern-seg-btn--active {
+  background: var(--cw-amber-strong);
+  color: #ffffff;
+}
+
+.tavern-sheet-btn {
+  border-radius: 8px;
+  border: 1px solid var(--cw-border);
+  background: var(--cw-board);
+  color: var(--cw-ink);
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 7px 12px;
+  cursor: pointer;
+}
+
+.tavern-sheet-btn:hover {
+  border-color: var(--cw-amber);
+}
+
+.tavern-sheet-btn--danger {
+  border-color: #fecaca;
+  background: #fef2f2;
+  color: var(--cw-danger);
+  width: 100%;
+  padding: 9px;
+}
+
+.settings-divider {
+  height: 1px;
+  background: var(--cw-divider);
+  margin: 2px 0;
+}
+
+/* Coach Sheet */
+.coach-sheet-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.tavern-advisory-pill {
+  font-size: 0.66rem;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: #ccfbf1;
+  color: var(--cw-coach);
+}
+
+.coach-review-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--cw-divider);
+}
+
+.tavern-coach-msg {
+  margin: 0;
+  font-size: 0.84rem;
+  color: var(--cw-muted);
+}
+
+.tavern-coach-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.tavern-coach-stat {
+  background: var(--cw-board);
+  border: 1px solid var(--cw-border);
+  border-radius: 10px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tavern-coach-stat-label {
+  font-size: 0.7rem;
+  color: var(--cw-muted);
+}
+
+.tavern-coach-stat-val {
+  font-size: 1.08rem;
+  font-weight: 800;
+  color: var(--cw-coach);
+  font-variant-numeric: tabular-nums;
+}
+
+.tavern-coach-projected {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--cw-board);
+  border: 1px solid var(--cw-border);
+}
+
+.tavern-coach-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.tavern-coach-option {
+  width: 100%;
+  border-radius: 10px;
+  border: 1px solid var(--cw-border);
+  background: var(--cw-board);
+  color: var(--cw-ink);
+  padding: 9px 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+}
+
+.tavern-coach-option--btn {
+  cursor: pointer;
+}
+
+.tavern-coach-option--btn:hover {
+  border-color: var(--cw-coach);
+  background: #f0fdfa;
+}
+
+.tavern-coach-option--best {
+  border-color: var(--cw-coach);
+  background: #f0fdfa;
+}
+
+.tavern-coach-item-main {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.tavern-coach-rank {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 6px;
+  background: #e7e5e4;
+  color: var(--cw-muted);
+  flex-shrink: 0;
+}
+
+.tavern-coach-rank--best {
+  background: var(--cw-coach);
+  color: #ffffff;
+}
+
+.tavern-coach-item-text {
+  font-size: 0.82rem;
+  font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tavern-coach-item-meta {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.tavern-coach-total {
+  font-size: 0.74rem;
+  color: var(--cw-ink);
+  font-weight: 700;
+}
+
+.tavern-coach-delta {
+  font-size: 0.68rem;
+  color: var(--cw-muted);
+}
+
+.tavern-coach-delta--best {
+  color: var(--cw-coach);
+  font-weight: 700;
+}
+
+.tavern-coach-tip {
+  margin: 0;
+  font-size: 0.74rem;
+  color: var(--cw-muted);
+}
+
+/* Short Mobile Viewports (e.g. 375x560 after browser chrome) */
+@media (max-height: 610px) {
+  .tavern-app {
+    gap: 5px;
+    padding: 5px 8px 6px;
+  }
+
+  .tavern-topbar {
+    height: 34px;
+  }
+
+  .tavern-icon-btn {
+    width: 32px;
+    height: 32px;
+  }
+
+  .tavern-score-strip {
+    padding: 4px 9px;
+  }
+
+  .tavern-col-rows {
+    gap: 4px;
+  }
+
+  .tavern-cell,
+  .tavern-match-row {
+    height: 40px;
+  }
+
+  .tavern-cell-label {
+    font-size: 0.78rem;
+  }
+
+  .tavern-dice-dock {
+    padding: 5px 8px 7px;
+    gap: 5px;
+  }
+
+  .tavern-die-slot-top,
+  .tavern-die-slot-bottom {
+    height: 16px;
+  }
+
+  .tavern-die-face-wrap {
+    width: 48px;
+    height: 48px;
+  }
+
+  .tavern-action-row {
+    height: 38px;
+  }
+}
+
+/* Graceful scroll fallback only on ultra-short viewports (<520px) */
+@media (max-height: 519px) {
+  .tavern-app {
+    height: auto;
+    max-height: none;
+    min-height: 100dvh;
+    overflow-y: auto;
   }
 }

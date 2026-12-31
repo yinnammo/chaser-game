@@ -1,4 +1,4 @@
-import { useMemo, type MouseEvent } from 'react';
+import { useEffect, useMemo, type MouseEvent } from 'react';
 import { getTotalScore, scorecardToBitmask } from '../engine/scoring';
 import {
   evaluateTurnOptions,
@@ -21,7 +21,7 @@ export interface CoachPanelProps {
   isAiTurn?: boolean;
   isExpanded: boolean;
   reviewEnabled: boolean;
-  onToggleExpanded: () => void;
+  onClose: () => void;
   onToggleReviewEnabled: () => void;
   onSuggestLocks: (locks: DiceLocks | null) => void;
 }
@@ -40,13 +40,28 @@ export function CoachPanel({
   isAiTurn = false,
   isExpanded,
   reviewEnabled,
-  onToggleExpanded,
+  onClose,
   onToggleReviewEnabled,
   onSuggestLocks,
 }: CoachPanelProps) {
+  useEffect(() => {
+    if (!isExpanded) {
+      return;
+    }
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        onClose();
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isExpanded, onClose]);
+
   const currentTotal = getTotalScore(scores);
   const mask = scorecardToBitmask(scores);
 
+  // Strict zero-compute guard when closed or during AI turn.
   const topActions = useMemo<readonly TurnAction[] | null>(() => {
     if (
       !isExpanded ||
@@ -65,193 +80,216 @@ export function CoachPanel({
     ).slice(0, 3);
   }, [isExpanded, isAiTurn, phase, mask, dice, rollsUsed]);
 
-  const handleTogglePeek = (event: MouseEvent<HTMLButtonElement>) => {
-    blurOnPointerClick(event);
-    onToggleExpanded();
-  };
+  if (!isExpanded) {
+    return null;
+  }
+
+  const remainingEv =
+    !isAiTurn && phase === 'AWAITING_FIRST_ROLL'
+      ? (PRECOMPUTED_EV_TABLE[mask] ?? 0)
+      : null;
+
+  const bestEv = topActions?.[0]?.ev ?? null;
 
   const handleToggleReview = (event: MouseEvent<HTMLButtonElement>) => {
     blurOnPointerClick(event);
     onToggleReviewEnabled();
   };
 
-  const remainingEv =
-    isExpanded && !isAiTurn && phase === 'AWAITING_FIRST_ROLL'
-      ? (PRECOMPUTED_EV_TABLE[mask] ?? 0)
-      : null;
-
-  const bestEv = topActions?.[0]?.ev ?? null;
+  const handleApplySuggestion = (
+    event: MouseEvent<HTMLButtonElement>,
+    locks: DiceLocks,
+  ) => {
+    blurOnPointerClick(event);
+    onSuggestLocks(locks);
+    onClose();
+  };
 
   return (
-    <section
-      className="coach-panel"
-      aria-label="策略教練 / Strategy Coach"
+    <div
+      className="tavern-modal-backdrop"
+      role="presentation"
+      onClick={onClose}
     >
-      <div className="coach-header">
-        <div className="coach-title-group">
-          <span className="section-title">策略教練 / Strategy Coach</span>
-          <span className="coach-advisory-tag">僅供參考 / Advisory</span>
-        </div>
-
-        <div className="coach-controls">
+      <div
+        className="tavern-modal tavern-coach-sheet"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="coach-modal-title"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="tavern-modal-header">
+          <div className="coach-sheet-title-wrap">
+            <h2 id="coach-modal-title" className="tavern-modal-title">
+              Strategy Coach
+            </h2>
+            <span className="tavern-advisory-pill">Advisory</span>
+          </div>
           <button
             type="button"
-            className={
-              reviewEnabled
-                ? 'btn btn--coach btn--coach-active'
-                : 'btn btn--coach'
-            }
-            aria-pressed={reviewEnabled}
-            onClick={handleToggleReview}
+            className="tavern-modal-close"
+            aria-label="Close coach"
+            onClick={(event) => {
+              blurOnPointerClick(event);
+              onClose();
+            }}
           >
-            {reviewEnabled
-              ? '行動後覆盤：開 / Review: ON'
-              : '行動後覆盤：關 / Review: OFF'}
-          </button>
-
-          <button
-            type="button"
-            className="btn btn--coach"
-            aria-expanded={isExpanded}
-            aria-controls="coach-panel-body"
-            onClick={handleTogglePeek}
-          >
-            {isExpanded ? '收合建議 / Hide' : '展開建議 / Peek Optimal'}
+            ×
           </button>
         </div>
-      </div>
 
-      {isExpanded && (
-        <div id="coach-panel-body" className="coach-body">
+        <div className="tavern-modal-body coach-sheet-body">
+          <div className="coach-review-row">
+            <span className="settings-label">Post-move Review</span>
+            <button
+              type="button"
+              className={
+                reviewEnabled
+                  ? 'tavern-seg-btn tavern-seg-btn--active'
+                  : 'tavern-seg-btn'
+              }
+              aria-pressed={reviewEnabled}
+              onClick={handleToggleReview}
+            >
+              {reviewEnabled ? 'ON' : 'OFF'}
+            </button>
+          </div>
+
           {isAiTurn && phase !== 'GAME_OVER' && (
-            <p className="coach-message">
-              AI 回合進行中 / AI turn in progress
+            <p className="tavern-coach-msg">
+              AI turn in progress. Coach is paused.
             </p>
           )}
 
           {phase === 'GAME_OVER' && (
-            <p className="coach-message">
-              本局已結束，最終總分 {currentTotal} 分。 / Game Over (Final:{' '}
-              {currentTotal}).
+            <p className="tavern-coach-msg">
+              Game over. Final score: {currentTotal}.
             </p>
           )}
 
-          {!isAiTurn && phase === 'AWAITING_FIRST_ROLL' && remainingEv !== null && (
-            <div className="coach-summary-grid">
-              <div className="coach-stat">
-                <span className="coach-stat-label">
-                  剩餘期望值 / Remaining EV
-                </span>
-                <strong className="coach-stat-value">
-                  {formatEvValue(remainingEv)}
-                </strong>
+          {!isAiTurn &&
+            phase === 'AWAITING_FIRST_ROLL' &&
+            remainingEv !== null && (
+              <div className="tavern-coach-stats">
+                <div className="tavern-coach-stat">
+                  <span className="tavern-coach-stat-label">Remaining EV</span>
+                  <strong className="tavern-coach-stat-val">
+                    {formatEvValue(remainingEv)}
+                  </strong>
+                </div>
+                <div className="tavern-coach-stat">
+                  <span className="tavern-coach-stat-label">
+                    Projected Final
+                  </span>
+                  <strong className="tavern-coach-stat-val">
+                    {formatEvValue(currentTotal + remainingEv)}
+                  </strong>
+                </div>
               </div>
-              <div className="coach-stat">
-                <span className="coach-stat-label">
-                  預估最終總分 / Projected Total
-                </span>
-                <strong className="coach-stat-value">
-                  {formatEvValue(currentTotal + remainingEv)}
-                </strong>
-              </div>
-            </div>
-          )}
+            )}
 
-          {!isAiTurn && phase === 'IN_TURN' && topActions !== null && bestEv !== null && (
-            <>
-              <div className="coach-summary-row">
-                <span className="coach-stat-label">
-                  預估最佳最終總分 / Projected Optimal Final
-                </span>
-                <strong className="coach-projected-value">
-                  {formatEvValue(currentTotal + bestEv)}
-                </strong>
-              </div>
+          {!isAiTurn &&
+            phase === 'IN_TURN' &&
+            topActions !== null &&
+            bestEv !== null && (
+              <>
+                <div className="tavern-coach-projected">
+                  <span className="tavern-coach-stat-label">
+                    Optimal Projected Total
+                  </span>
+                  <strong className="tavern-coach-stat-val">
+                    {formatEvValue(currentTotal + bestEv)}
+                  </strong>
+                </div>
 
-              <ol className="coach-options" aria-label="最佳前三項建議">
-                {topActions.map((action, index) => {
-                  const rank = index + 1;
-                  const isBest = rank === 1;
-                  const label = formatTurnActionLabel(action);
-                  const expectedTotal = currentTotal + action.ev;
-                  const isReroll = action.type === 'REROLL';
+                <ol className="tavern-coach-list" aria-label="Top 3 options">
+                  {topActions.map((action, index) => {
+                    const rank = index + 1;
+                    const isBest = rank === 1;
+                    const label = formatTurnActionLabel(action);
+                    const expectedTotal = currentTotal + action.ev;
+                    const isReroll = action.type === 'REROLL';
 
-                  const classNames = ['coach-option'];
-                  if (isBest) {
-                    classNames.push('coach-option--best');
-                  }
-                  if (isReroll) {
-                    classNames.push('coach-option--reroll');
-                  }
+                    const key =
+                      action.type === 'SCORE'
+                        ? `score-${action.category}`
+                        : `reroll-${action.keepValues.join('')}`;
 
-                  return (
-                    <li
-                      key={
-                        action.type === 'SCORE'
-                          ? `score-${action.category}`
-                          : `reroll-${action.keepValues.join('')}`
-                      }
-                      className={classNames.join(' ')}
-                      tabIndex={isReroll ? 0 : undefined}
-                      onMouseEnter={
-                        isReroll
-                          ? () => onSuggestLocks(action.suggestedLocks)
-                          : undefined
-                      }
-                      onMouseLeave={
-                        isReroll ? () => onSuggestLocks(null) : undefined
-                      }
-                      onFocus={
-                        isReroll
-                          ? () => onSuggestLocks(action.suggestedLocks)
-                          : undefined
-                      }
-                      onBlur={
-                        isReroll ? () => onSuggestLocks(null) : undefined
-                      }
-                    >
-                      <div className="coach-option-main">
-                        <span
-                          className={
-                            isBest
-                              ? 'coach-rank coach-rank--best'
-                              : 'coach-rank'
-                          }
-                        >
-                          {isBest ? '#1 最佳 / Best' : `#${rank}`}
-                        </span>
-                        <div className="coach-option-labels">
-                          <span className="coach-option-zh">{label.zh}</span>
-                          <span className="coach-option-en">{label.en}</span>
+                    const content = (
+                      <>
+                        <div className="tavern-coach-item-main">
+                          <span
+                            className={
+                              isBest
+                                ? 'tavern-coach-rank tavern-coach-rank--best'
+                                : 'tavern-coach-rank'
+                            }
+                          >
+                            {isBest ? '#1' : `#${rank}`}
+                          </span>
+                          <span className="tavern-coach-item-text">
+                            {label.en}
+                          </span>
                         </div>
-                      </div>
+                        <div className="tavern-coach-item-meta">
+                          <span className="tavern-coach-total">
+                            EV {formatEvValue(expectedTotal)}
+                          </span>
+                          <span
+                            className={
+                              isBest
+                                ? 'tavern-coach-delta tavern-coach-delta--best'
+                                : 'tavern-coach-delta'
+                            }
+                          >
+                            {formatDeltaEv(action.evLoss)}
+                          </span>
+                        </div>
+                      </>
+                    );
 
-                      <div className="coach-option-metrics">
-                        <span className="coach-option-total">
-                          總預期 {formatEvValue(expectedTotal)}
-                        </span>
-                        <span
-                          className={
-                            isBest
-                              ? 'coach-delta coach-delta--best'
-                              : 'coach-delta'
-                          }
-                        >
-                          {formatDeltaEv(action.evLoss)}
-                        </span>
-                      </div>
-                    </li>
-                  );
-                })}
-              </ol>
+                    return (
+                      <li key={key}>
+                        {isReroll ? (
+                          <button
+                            type="button"
+                            className={
+                              isBest
+                                ? 'tavern-coach-option tavern-coach-option--best tavern-coach-option--btn'
+                                : 'tavern-coach-option tavern-coach-option--btn'
+                            }
+                            onClick={(event) =>
+                              handleApplySuggestion(
+                                event,
+                                action.suggestedLocks,
+                              )
+                            }
+                          >
+                            {content}
+                          </button>
+                        ) : (
+                          <div
+                            className={
+                              isBest
+                                ? 'tavern-coach-option tavern-coach-option--best'
+                                : 'tavern-coach-option'
+                            }
+                          >
+                            {content}
+                          </div>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ol>
 
-              <p className="coach-hint">
-                提示：滑鼠移至或鍵盤聚焦「保留」建議項目，可在骰子盤顯示虛線「建議保留」外框（不會自動修改鎖定）。
-              </p>
-            </>
-          )}
+                <p className="tavern-coach-tip">
+                  Tap a Keep suggestion to mark dice with a teal KEEP badge.
+                </p>
+              </>
+            )}
         </div>
-      )}
-    </section>
+      </div>
+    </div>
   );
 }
