@@ -1,5 +1,5 @@
 import type { TurnAction } from '../engine/solver/dp';
-import { CATEGORY_META } from './categoryMeta';
+import type { Messages } from '../i18n/messages';
 
 export const OPTIMAL_EV_LOSS_THRESHOLD = 0.005;
 export const MINOR_LOSS_THRESHOLD = 1.5;
@@ -28,35 +28,17 @@ export function formatDeltaEv(evLoss: number): string {
   return `ΔEV -${evLoss.toFixed(2)}`;
 }
 
-export function formatTurnActionLabel(action: TurnAction): {
-  zh: string;
-  en: string;
-} {
+export function formatTurnActionText(action: TurnAction, t: Messages): string {
   if (action.type === 'REROLL') {
     const keepCount = action.keepValues.length;
     if (keepCount === 0) {
-      return {
-        zh: 'Reroll all 5',
-        en: 'Reroll all 5',
-      };
+      return t.coach.rerollAll;
     }
-    const rerollCount = 5 - keepCount;
-    const keptText = action.keepValues.join(', ');
-    const text = `Keep [${keptText}], reroll ${rerollCount}`;
-    return {
-      zh: text,
-      en: text,
-    };
+    return t.coach.keepReroll(action.keepValues.join(', '), 5 - keepCount);
   }
 
-  const meta = CATEGORY_META[action.category];
-  const text = `Score ${meta.label} (${action.immediateScore} pts)`;
-  return {
-    zh: text,
-    en: text,
-  };
-}
-
-export function formatTurnActionInline(action: TurnAction): string {
-  return formatTurnActionLabel(action).en;
+  return t.coach.scoreAction(
+    t.categories[action.category].label,
+    action.immediateScore,
+  );
 }

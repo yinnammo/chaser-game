@@ -1,12 +1,9 @@
-import type { MouseEvent } from 'react';
+﻿import type { MouseEvent } from 'react';
 import type { MatchState } from '../engine/matchReducer';
 import { getAllCategoryPreviews } from '../engine/scoring';
 import type { CategoryId } from '../engine/types';
-import {
-  BEAN_CATEGORIES,
-  CATEGORY_META,
-  SPECIAL_CATEGORIES,
-} from './categoryMeta';
+import { useI18n } from '../i18n/useI18n';
+import { BEAN_CATEGORIES, SPECIAL_CATEGORIES } from './categoryMeta';
 
 export interface MatchScorecardTableProps {
   state: MatchState;
@@ -25,6 +22,7 @@ export function MatchScorecardTable({
   onCommitCategory,
   onRequestZeroConfirm,
 }: MatchScorecardTableProps) {
+  const { t } = useI18n();
   const isPlayerInteractive =
     state.activeActor === 'PLAYER' && state.phase === 'IN_TURN';
   const previews = isPlayerInteractive
@@ -48,7 +46,7 @@ export function MatchScorecardTable({
   };
 
   const renderRow = (category: CategoryId) => {
-    const meta = CATEGORY_META[category];
+    const meta = t.categories[category];
     const playerCommitted = state.playerScores[category];
     const aiCommitted = state.aiScores[category];
     const preview = previews !== null ? previews[category] : null;
@@ -70,8 +68,8 @@ export function MatchScorecardTable({
             }
             aria-label={
               isZeroPreview
-                ? `Score ${meta.label} for 0 points (requires confirmation)`
-                : `Score ${meta.label} for ${preview} points`
+                ? t.scorecard.scoreZeroAria(meta.label)
+                : t.scorecard.scorePtsAria(meta.label, preview)
             }
             onClick={(event) => handleCategoryClick(event, category, preview)}
           >
@@ -92,8 +90,11 @@ export function MatchScorecardTable({
             }
             aria-label={
               isPlayerCommitted
-                ? `You ${meta.label}: ${playerCommitted}`
-                : `You ${meta.label}: empty`
+                ? t.scorecard.committedAria(
+                    `${t.scorecard.you} ${meta.label}`,
+                    playerCommitted,
+                  )
+                : t.scorecard.emptyAria(`${t.scorecard.you} ${meta.label}`)
             }
           >
             <span className="tavern-cell-text">
@@ -118,8 +119,8 @@ export function MatchScorecardTable({
           }
           aria-label={
             aiCommitted !== null
-              ? `AI ${meta.label}: ${aiCommitted}${isAiLastScored ? ' (latest)' : ''}`
-              : `AI ${meta.label}: empty`
+              ? `${t.scorecard.committedAria(`${t.scorecard.ai} ${meta.label}`, aiCommitted)}${isAiLastScored ? ` (${t.scorecard.latest})` : ''}`
+              : t.scorecard.emptyAria(`${t.scorecard.ai} ${meta.label}`)
           }
         >
           <span className="tavern-ai-value">
@@ -134,16 +135,17 @@ export function MatchScorecardTable({
   };
 
   return (
-    <section
-      className="tavern-scorecard"
-      aria-label="Vs. AI Scorecard"
-    >
+    <section className="tavern-scorecard" aria-label={t.scorecard.matchAria}>
       <div className="tavern-scorecard-cols">
         <div className="tavern-col">
           <div className="tavern-col-head tavern-col-head--match">
-            <span className="tavern-col-title">SPECIALS</span>
-            <span className="tavern-col-actor tavern-col-actor--you">YOU</span>
-            <span className="tavern-col-actor tavern-col-actor--ai">AI</span>
+            <span className="tavern-col-title">{t.scorecard.specials}</span>
+            <span className="tavern-col-actor tavern-col-actor--you">
+              {t.scorecard.you}
+            </span>
+            <span className="tavern-col-actor tavern-col-actor--ai">
+              {t.scorecard.ai}
+            </span>
           </div>
           <div className="tavern-col-rows">
             {SPECIAL_CATEGORIES.map(renderRow)}
@@ -152,9 +154,13 @@ export function MatchScorecardTable({
 
         <div className="tavern-col">
           <div className="tavern-col-head tavern-col-head--match">
-            <span className="tavern-col-title">BEANS</span>
-            <span className="tavern-col-actor tavern-col-actor--you">YOU</span>
-            <span className="tavern-col-actor tavern-col-actor--ai">AI</span>
+            <span className="tavern-col-title">{t.scorecard.beans}</span>
+            <span className="tavern-col-actor tavern-col-actor--you">
+              {t.scorecard.you}
+            </span>
+            <span className="tavern-col-actor tavern-col-actor--ai">
+              {t.scorecard.ai}
+            </span>
           </div>
           <div className="tavern-col-rows">
             {BEAN_CATEGORIES.map(renderRow)}

@@ -1,4 +1,5 @@
-import type { MouseEvent } from 'react';
+﻿import type { MouseEvent } from 'react';
+import { useI18n } from '../i18n/useI18n';
 
 export interface GameOverBannerProps {
   totalScore: number;
@@ -25,6 +26,8 @@ export function GameOverBanner({
   onPlayAgain,
   onInspectBoard,
 }: GameOverBannerProps) {
+  const { t } = useI18n();
+
   return (
     <div
       className="cw-modal-backdrop"
@@ -35,20 +38,20 @@ export function GameOverBanner({
         className="cw-modal cw-modal--compact cw-end-card"
         role="dialog"
         aria-modal="true"
-        aria-label="Game Over Summary"
+        aria-label={t.gameOver.soloAria}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="cw-end-head">
-          <h2 className="cw-end-title">Game Over</h2>
+          <h2 className="cw-end-title">{t.gameOver.soloTitle}</h2>
           {isNewBest && (
             <span className="cw-mode-badge cw-mode-badge--resume">
-              New Best!
+              {t.gameOver.newBest}
             </span>
           )}
         </div>
 
         <div className="cw-end-score-box">
-          <span className="cw-end-score-label">FINAL SCORE</span>
+          <span className="cw-end-score-label">{t.gameOver.finalScore}</span>
           <strong className="cw-end-score-num">
             {totalScore}
             <span className="cw-end-score-max"> / {MAX_TOTAL_SCORE}</span>
@@ -64,7 +67,7 @@ export function GameOverBanner({
               onPlayAgain();
             }}
           >
-            Play Again
+            {t.gameOver.playAgain}
           </button>
           <button
             type="button"
@@ -74,7 +77,7 @@ export function GameOverBanner({
               onInspectBoard();
             }}
           >
-            Inspect Board
+            {t.gameOver.inspectBoard}
           </button>
           {canUndo && (
             <button
@@ -85,7 +88,7 @@ export function GameOverBanner({
                 onUndoLastScore();
               }}
             >
-              Undo Last Score
+              {t.gameOver.undoLast}
             </button>
           )}
         </div>

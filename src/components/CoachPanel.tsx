@@ -1,4 +1,4 @@
-import { useEffect, useMemo, type MouseEvent } from 'react';
+﻿import { useEffect, useMemo, type MouseEvent } from 'react';
 import { getTotalScore, scorecardToBitmask } from '../engine/scoring';
 import {
   evaluateTurnOptions,
@@ -7,10 +7,11 @@ import {
 } from '../engine/solver/dp';
 import { PRECOMPUTED_EV_TABLE } from '../engine/solver/evTable';
 import type { Dice, DiceLocks, Scorecard } from '../engine/types';
+import { useI18n } from '../i18n/useI18n';
 import {
   formatDeltaEv,
   formatEvValue,
-  formatTurnActionLabel,
+  formatTurnActionText,
 } from './coachFormat';
 
 export interface CoachPanelProps {
@@ -44,6 +45,8 @@ export function CoachPanel({
   onToggleReviewEnabled,
   onSuggestLocks,
 }: CoachPanelProps) {
+  const { t } = useI18n();
+
   useEffect(() => {
     if (!isExpanded) {
       return;
@@ -121,14 +124,14 @@ export function CoachPanel({
         <div className="tavern-modal-header">
           <div className="coach-sheet-title-wrap">
             <h2 id="coach-modal-title" className="tavern-modal-title">
-              Strategy Coach
+              {t.coach.title}
             </h2>
-            <span className="tavern-advisory-pill">Advisory</span>
+            <span className="tavern-advisory-pill">{t.coach.advisory}</span>
           </div>
           <button
             type="button"
             className="tavern-modal-close"
-            aria-label="Close coach"
+            aria-label={t.coach.closeAria}
             onClick={(event) => {
               blurOnPointerClick(event);
               onClose();
@@ -140,7 +143,7 @@ export function CoachPanel({
 
         <div className="tavern-modal-body coach-sheet-body">
           <div className="coach-review-row">
-            <span className="settings-label">Post-move Review</span>
+            <span className="settings-label">{t.coach.postMoveReview}</span>
             <button
               type="button"
               className={
@@ -151,20 +154,16 @@ export function CoachPanel({
               aria-pressed={reviewEnabled}
               onClick={handleToggleReview}
             >
-              {reviewEnabled ? 'ON' : 'OFF'}
+              {reviewEnabled ? t.coach.on : t.coach.off}
             </button>
           </div>
 
           {isAiTurn && phase !== 'GAME_OVER' && (
-            <p className="tavern-coach-msg">
-              AI turn in progress. Coach is paused.
-            </p>
+            <p className="tavern-coach-msg">{t.coach.aiPaused}</p>
           )}
 
           {phase === 'GAME_OVER' && (
-            <p className="tavern-coach-msg">
-              Game over. Final score: {currentTotal}.
-            </p>
+            <p className="tavern-coach-msg">{t.coach.gameOver(currentTotal)}</p>
           )}
 
           {!isAiTurn &&
@@ -172,14 +171,16 @@ export function CoachPanel({
             remainingEv !== null && (
               <div className="tavern-coach-stats">
                 <div className="tavern-coach-stat">
-                  <span className="tavern-coach-stat-label">Remaining EV</span>
+                  <span className="tavern-coach-stat-label">
+                    {t.coach.remainingEv}
+                  </span>
                   <strong className="tavern-coach-stat-val">
                     {formatEvValue(remainingEv)}
                   </strong>
                 </div>
                 <div className="tavern-coach-stat">
                   <span className="tavern-coach-stat-label">
-                    Projected Final
+                    {t.coach.projectedFinal}
                   </span>
                   <strong className="tavern-coach-stat-val">
                     {formatEvValue(currentTotal + remainingEv)}
@@ -195,18 +196,18 @@ export function CoachPanel({
               <>
                 <div className="tavern-coach-projected">
                   <span className="tavern-coach-stat-label">
-                    Optimal Projected Total
+                    {t.coach.optimalProjected}
                   </span>
                   <strong className="tavern-coach-stat-val">
                     {formatEvValue(currentTotal + bestEv)}
                   </strong>
                 </div>
 
-                <ol className="tavern-coach-list" aria-label="Top 3 options">
+                <ol className="tavern-coach-list" aria-label={t.coach.top3Aria}>
                   {topActions.map((action, index) => {
                     const rank = index + 1;
                     const isBest = rank === 1;
-                    const label = formatTurnActionLabel(action);
+                    const labelText = formatTurnActionText(action, t);
                     const expectedTotal = currentTotal + action.ev;
                     const isReroll = action.type === 'REROLL';
 
@@ -228,12 +229,12 @@ export function CoachPanel({
                             {isBest ? '#1' : `#${rank}`}
                           </span>
                           <span className="tavern-coach-item-text">
-                            {label.en}
+                            {labelText}
                           </span>
                         </div>
                         <div className="tavern-coach-item-meta">
                           <span className="tavern-coach-total">
-                            EV {formatEvValue(expectedTotal)}
+                            {t.coach.evPrefix(formatEvValue(expectedTotal))}
                           </span>
                           <span
                             className={
@@ -283,9 +284,7 @@ export function CoachPanel({
                   })}
                 </ol>
 
-                <p className="tavern-coach-tip">
-                  Tap a Keep suggestion to mark dice with a teal KEEP badge.
-                </p>
+                <p className="tavern-coach-tip">{t.coach.tip}</p>
               </>
             )}
         </div>

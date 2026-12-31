@@ -4,7 +4,8 @@ import {
   useState,
   type MouseEvent,
 } from 'react';
-import { CATEGORY_META } from './components/categoryMeta';
+import { useI18n } from './i18n/useI18n';
+import type { Messages } from './i18n/messages';
 import { CoachPanel } from './components/CoachPanel';
 import { ConfirmModal } from './components/ConfirmModal';
 import { DiceTray } from './components/DiceTray';
@@ -112,46 +113,47 @@ function initSession(): InitialSession {
   return { state, history, aiPrefs, aiMatch, aiHistory };
 }
 
-function formatAiTicker(match: MatchState): string {
+function formatAiTicker(match: MatchState, t: Messages): string {
   if (match.phase === 'MATCH_OVER') {
-    if (match.winner === 'PLAYER_WIN') return 'Match over · You win!';
-    if (match.winner === 'AI_WIN') return 'Match over · AI wins';
-    return 'Match over · Draw';
+    if (match.winner === 'PLAYER_WIN') return t.ticker.matchWin;
+    if (match.winner === 'AI_WIN') return t.ticker.matchLoss;
+    return t.ticker.matchDraw;
   }
 
   const step = match.lastAiStep;
   if (step === null) {
     if (match.round === 1 && match.rollsUsed === 0) {
       return match.firstActor === 'AI'
-        ? 'Coin toss: AI goes first'
-        : 'Coin toss: You go first';
+        ? t.ticker.coinAiFirst
+        : t.ticker.coinYouFirst;
     }
     return match.activeActor === 'AI'
-      ? 'AI is thinking...'
+      ? t.ticker.aiThinking
       : match.rollsUsed === 0
-        ? 'Your turn · Roll to begin'
-        : 'Your turn · Lock or pick a score';
+        ? t.ticker.yourRoll
+        : t.ticker.yourPick;
   }
 
   switch (step.type) {
     case 'ROLL':
-      return `AI rolled [${step.dice.join(', ')}]`;
+      return t.ticker.aiRolled(step.dice.join(', '));
     case 'LOCK':
       return step.keepValues.length > 0
-        ? `AI locked [${step.keepValues.join(', ')}]`
-        : 'AI rerolling all 5 dice';
+        ? t.ticker.aiLocked(step.keepValues.join(', '))
+        : t.ticker.aiRerollingAll;
     case 'REROLL':
       return step.keepValues.length > 0
-        ? `AI kept [${step.keepValues.join(', ')}] → [${step.dice.join(', ')}]`
-        : `AI rerolled all 5 → [${step.dice.join(', ')}]`;
+        ? t.ticker.aiKeptReroll(step.keepValues.join(', '), step.dice.join(', '))
+        : t.ticker.aiRerolledAll(step.dice.join(', '));
     case 'SCORE': {
-      const meta = CATEGORY_META[step.category];
-      return `AI scored ${meta.label} (${step.score})`;
+      const meta = t.categories[step.category];
+      return t.ticker.aiScored(meta.label, step.score);
     }
   }
 }
 
 export function App() {
+  const { t } = useI18n();
   const [initialSession] = useState<InitialSession>(initSession);
   const [mode, setMode] = useState<AppMode>('select');
 
@@ -689,7 +691,7 @@ export function App() {
   }
 
   const zeroMeta =
-    pendingZeroCategory !== null ? CATEGORY_META[pendingZeroCategory] : null;
+    pendingZeroCategory !== null ? t.categories[pendingZeroCategory] : null;
 
   const coachPhase: 'AWAITING_FIRST_ROLL' | 'IN_TURN' | 'GAME_OVER' = isVsAi
     ? aiMatch.phase === 'MATCH_OVER'
@@ -698,7 +700,7 @@ export function App() {
     : state.phase;
 
   const pendingDifficultyLabel =
-    pendingDifficulty === 'master' ? 'Master' : 'Standard';
+    pendingDifficulty === 'master' ? t.settings.master : t.settings.standard;
 
   const roundLabel = isVsAi
     ? `R${aiMatch.round}/12`
@@ -706,13 +708,13 @@ export function App() {
 
   const turnBadgeLabel = isVsAi
     ? aiMatch.phase === 'MATCH_OVER'
-      ? 'OVER'
+      ? t.topBar.over
       : aiMatch.activeActor === 'AI'
-        ? 'AI TURN'
-        : 'YOUR TURN'
+        ? t.topBar.aiTurn
+        : t.topBar.yourTurn
     : state.phase === 'GAME_OVER'
-      ? 'OVER'
-      : 'YOUR TURN';
+      ? t.topBar.over
+      : t.topBar.yourTurn;
 
   const turnBadgeVariant: 'player' | 'ai' | 'over' = isVsAi
     ? aiMatch.phase === 'MATCH_OVER'
@@ -748,36 +750,42 @@ export function App() {
         />
 
         {!isVsAi ? (
-          <section className="tavern-score-strip" aria-label="Score summary">
+          <section
+            className="tavern-score-strip"
+            aria-label={t.scoreStrip.soloAria}
+          >
             <div className="tavern-score-strip-solo">
               <div className="tavern-stat-pair">
-                <span className="tavern-stat-label">SCORE</span>
+                <span className="tavern-stat-label">{t.scoreStrip.score}</span>
                 <strong className="tavern-stat-num tavern-stat-num--gold">
                   {soloTotal}
                 </strong>
               </div>
               <div className="tavern-stat-sep" aria-hidden="true" />
               <div className="tavern-stat-pair">
-                <span className="tavern-stat-label">BEST</span>
+                <span className="tavern-stat-label">{t.scoreStrip.best}</span>
                 <strong className="tavern-stat-num">
                   {history.bestScore === null ? '—' : history.bestScore}
                 </strong>
               </div>
               <span className="tavern-solo-hint">
                 {state.phase === 'GAME_OVER'
-                  ? 'Final score'
+                  ? t.scoreStrip.finalScore
                   : state.phase === 'AWAITING_FIRST_ROLL'
-                    ? 'Roll to start'
-                    : 'Tap a gold cell'}
+                    ? t.scoreStrip.rollToStart
+                    : t.scoreStrip.tapGoldCell}
               </span>
             </div>
           </section>
         ) : (
-          <section className="tavern-score-strip" aria-label="Match scoreboard">
+          <section
+            className="tavern-score-strip"
+            aria-label={t.scoreStrip.matchAria}
+          >
             <div className="tavern-score-strip-match">
               <div className="tavern-match-scores">
                 <span className="tavern-actor-score tavern-actor-score--you">
-                  YOU <strong>{playerTotal}</strong>
+                  {t.scoreStrip.you} <strong>{playerTotal}</strong>
                 </span>
                 <span
                   className={
@@ -792,17 +800,19 @@ export function App() {
                     ? `+${scoreDiff}`
                     : scoreDiff < 0
                       ? `${scoreDiff}`
-                      : 'TIE'}
+                      : t.scoreStrip.tie}
                 </span>
                 <span className="tavern-actor-score tavern-actor-score--ai">
-                  AI <strong>{aiTotal}</strong>
+                  {t.scoreStrip.ai} <strong>{aiTotal}</strong>
                 </span>
                 <span className="tavern-diff-tag">
-                  {aiMatch.difficulty === 'master' ? 'MST' : 'STD'}
+                  {aiMatch.difficulty === 'master'
+                    ? t.scoreStrip.mst
+                    : t.scoreStrip.std}
                 </span>
               </div>
               <p className="tavern-ai-ticker" aria-live="polite">
-                {formatAiTicker(aiMatch)}
+                {formatAiTicker(aiMatch, t)}
               </p>
             </div>
           </section>
@@ -918,38 +928,34 @@ export function App() {
 
         <ConfirmModal
           isOpen={zeroMeta !== null}
-          title="Confirm 0 Points"
+          title={t.confirm.zeroTitle}
           message={
-            zeroMeta !== null
-              ? `Score 0 points for ${zeroMeta.label}?`
-              : ''
+            zeroMeta !== null ? t.confirm.zeroMessage(zeroMeta.label) : ''
           }
-          confirmLabel="Confirm 0"
-          cancelLabel="Cancel"
+          confirmLabel={t.confirm.zeroConfirm}
+          cancelLabel={t.confirm.cancel}
           onConfirm={handleConfirmZero}
           onCancel={handleCancelZero}
         />
 
         <ConfirmModal
           isOpen={isNewGameConfirmOpen}
-          title={isVsAi ? 'Start New Match' : 'Start New Game'}
-          message={
-            isVsAi
-              ? 'Discard current match progress and start a new match?'
-              : 'Discard current game progress and start a new game?'
+          title={isVsAi ? t.confirm.newMatchTitle : t.confirm.newGameTitle}
+          message={isVsAi ? t.confirm.newMatchMsg : t.confirm.newGameMsg}
+          confirmLabel={
+            isVsAi ? t.confirm.newMatchConfirm : t.confirm.newGameConfirm
           }
-          confirmLabel={isVsAi ? 'New Match' : 'New Game'}
-          cancelLabel="Cancel"
+          cancelLabel={t.confirm.cancel}
           onConfirm={handleConfirmNewGame}
           onCancel={handleCancelNewGame}
         />
 
         <ConfirmModal
           isOpen={pendingDifficulty !== null}
-          title="Change AI Difficulty"
-          message={`Discard current match and start a new ${pendingDifficultyLabel} match?`}
-          confirmLabel="Switch"
-          cancelLabel="Cancel"
+          title={t.confirm.diffTitle}
+          message={t.confirm.diffMsg(pendingDifficultyLabel)}
+          confirmLabel={t.confirm.diffConfirm}
+          cancelLabel={t.confirm.cancel}
           onConfirm={handleConfirmDifficulty}
           onCancel={handleCancelDifficulty}
         />

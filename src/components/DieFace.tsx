@@ -1,5 +1,6 @@
-import type { MouseEvent } from 'react';
+﻿import type { MouseEvent } from 'react';
 import type { DieIndex, DieValue } from '../engine/types';
+import { useI18n } from '../i18n/useI18n';
 
 export interface DieFaceProps {
   value: DieValue;
@@ -56,14 +57,15 @@ export function DieFace({
   canToggle,
   onToggle,
 }: DieFaceProps) {
+  const { t } = useI18n();
   const keyNumber = index + 1;
   const pips = PIP_POSITIONS[value];
   const showSuggestedBadge = !isUnrolled && isSuggested && !isLocked;
   const showHeldBadge = !isUnrolled && isLocked;
 
   const ariaLabel = isUnrolled
-    ? `Die ${keyNumber}, not rolled`
-    : `Die ${keyNumber}, value ${value}, ${isLocked ? 'held' : 'unlocked'}${showSuggestedBadge ? ', coach suggested keep' : ''}`;
+    ? t.dice.dieUnrolledAria(keyNumber)
+    : t.dice.dieRolledAria(keyNumber, value, isLocked, showSuggestedBadge);
 
   const classNames = ['tavern-die'];
   if (isUnrolled) {
@@ -95,7 +97,7 @@ export function DieFace({
     >
       <span className="tavern-die-slot-top" aria-hidden="true">
         {showSuggestedBadge && (
-          <span className="tavern-die-keep-badge">KEEP ▼</span>
+          <span className="tavern-die-keep-badge">{t.dice.keepBadge}</span>
         )}
       </span>
 
@@ -147,7 +149,7 @@ export function DieFace({
 
       <span className="tavern-die-slot-bottom" aria-hidden="true">
         {showHeldBadge && (
-          <span className="tavern-die-held-badge">HELD</span>
+          <span className="tavern-die-held-badge">{t.dice.heldBadge}</span>
         )}
       </span>
     </button>

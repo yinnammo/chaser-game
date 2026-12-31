@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, type MouseEvent } from 'react';
+﻿import { useEffect, useId, useRef, type MouseEvent } from 'react';
 import { CATEGORY_ORDER } from '../engine/types';
+import { useI18n } from '../i18n/useI18n';
 import type { GameHistory } from '../storage/persistence';
-import { CATEGORY_META } from './categoryMeta';
 
 export interface HistoryDrawerProps {
   isOpen: boolean;
@@ -14,20 +14,18 @@ const MAX_TOTAL_SCORE = 315;
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), summary, [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const DATE_FORMATTER = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-});
-
-function formatCompletedAt(isoString: string): string {
+function formatCompletedAt(isoString: string, dateLocale: string): string {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) {
     return isoString;
   }
-  return DATE_FORMATTER.format(date);
+  return new Intl.DateTimeFormat(dateLocale, {
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date);
 }
 
 function blurOnPointerClick(event: MouseEvent<HTMLButtonElement>): void {
@@ -41,6 +39,7 @@ export function HistoryDrawer({
   history,
   onClose,
 }: HistoryDrawerProps) {
+  const { t } = useI18n();
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -137,15 +136,15 @@ export function HistoryDrawer({
         <div className="cw-drawer-header">
           <div>
             <h2 id={titleId} className="cw-drawer-title">
-              Solo History
+              {t.history.soloTitle}
             </h2>
-            <p className="cw-drawer-subtitle">Last 10 completed games</p>
+            <p className="cw-drawer-subtitle">{t.history.soloSubtitle}</p>
           </div>
           <button
             ref={closeButtonRef}
             type="button"
             className="tavern-modal-close"
-            aria-label="Close history"
+            aria-label={t.history.closeAria}
             onClick={(event) => {
               blurOnPointerClick(event);
               onClose();
@@ -156,7 +155,9 @@ export function HistoryDrawer({
         </div>
 
         <div className="cw-history-best">
-          <span className="cw-history-best-label">PERSONAL BEST</span>
+          <span className="cw-history-best-label">
+            {t.history.personalBest}
+          </span>
           <strong className="cw-history-best-val">
             {history.bestScore === null
               ? '—'
@@ -167,9 +168,11 @@ export function HistoryDrawer({
         <div className="cw-drawer-body">
           {history.entries.length === 0 ? (
             <div className="cw-history-empty">
-              <p className="cw-history-empty-title">No games yet</p>
+              <p className="cw-history-empty-title">
+                {t.history.soloEmptyTitle}
+              </p>
               <p className="cw-history-empty-text">
-                Finish a 12-round solo game to record your score here.
+                {t.history.soloEmptyText}
               </p>
             </div>
           ) : (
@@ -181,7 +184,7 @@ export function HistoryDrawer({
                       <span className="cw-history-left">
                         <span className="cw-history-idx">#{index + 1}</span>
                         <span className="cw-history-date">
-                          {formatCompletedAt(entry.completedAt)}
+                          {formatCompletedAt(entry.completedAt, t.dateLocale)}
                         </span>
                       </span>
                       <span className="cw-history-right">
@@ -197,7 +200,7 @@ export function HistoryDrawer({
 
                     <dl className="cw-breakdown">
                       {CATEGORY_ORDER.map((category) => {
-                        const meta = CATEGORY_META[category];
+                        const meta = t.categories[category];
                         const value = entry.scorecard[category];
                         return (
                           <div key={category} className="cw-breakdown-row">

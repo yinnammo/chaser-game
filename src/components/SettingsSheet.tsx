@@ -1,5 +1,6 @@
-import { useEffect, type MouseEvent } from 'react';
+﻿import { useEffect, type MouseEvent } from 'react';
 import type { AiDifficulty } from '../engine/matchReducer';
+import { useI18n } from '../i18n/useI18n';
 import type { AiSpeed } from '../storage/aiMatchStorage';
 
 export interface SettingsSheetProps {
@@ -34,6 +35,8 @@ export function SettingsSheet({
   onToggleSpeed,
   onNewGame,
 }: SettingsSheetProps) {
+  const { locale, t, setLocale } = useI18n();
+
   useEffect(() => {
     if (!isOpen) {
       return;
@@ -67,12 +70,12 @@ export function SettingsSheet({
       >
         <div className="tavern-modal-header">
           <h2 id="settings-modal-title" className="tavern-modal-title">
-            Table Settings
+            {t.settings.title}
           </h2>
           <button
             type="button"
             className="tavern-modal-close"
-            aria-label="Close settings"
+            aria-label={t.settings.closeAria}
             onClick={(event) => {
               blurOnPointerClick(event);
               onClose();
@@ -84,8 +87,8 @@ export function SettingsSheet({
 
         <div className="tavern-modal-body settings-body">
           <div className="settings-row">
-            <span className="settings-label">Mode</span>
-            <div className="tavern-segmented" role="group" aria-label="Game Mode">
+            <span className="settings-label">{t.settings.mode}</span>
+            <div className="tavern-segmented" role="group" aria-label={t.settings.mode}>
               <button
                 type="button"
                 className={
@@ -100,7 +103,7 @@ export function SettingsSheet({
                   onSelectMode(event, 'solo');
                 }}
               >
-                Solo
+                {t.settings.solo}
               </button>
               <button
                 type="button"
@@ -116,7 +119,47 @@ export function SettingsSheet({
                   onSelectMode(event, 'vs-ai');
                 }}
               >
-                Vs. AI
+                {t.settings.vsAi}
+              </button>
+            </div>
+          </div>
+
+          <div className="settings-row">
+            <span className="settings-label">{t.settings.language}</span>
+            <div
+              className="tavern-segmented"
+              role="group"
+              aria-label={t.settings.language}
+            >
+              <button
+                type="button"
+                className={
+                  locale === 'zh-TW'
+                    ? 'tavern-seg-btn tavern-seg-btn--active'
+                    : 'tavern-seg-btn'
+                }
+                aria-pressed={locale === 'zh-TW'}
+                onClick={(event) => {
+                  blurOnPointerClick(event);
+                  setLocale('zh-TW');
+                }}
+              >
+                繁體中文
+              </button>
+              <button
+                type="button"
+                className={
+                  locale === 'en'
+                    ? 'tavern-seg-btn tavern-seg-btn--active'
+                    : 'tavern-seg-btn'
+                }
+                aria-pressed={locale === 'en'}
+                onClick={(event) => {
+                  blurOnPointerClick(event);
+                  setLocale('en');
+                }}
+              >
+                English
               </button>
             </div>
           </div>
@@ -124,11 +167,11 @@ export function SettingsSheet({
           {mode === 'vs-ai' && (
             <>
               <div className="settings-row">
-                <span className="settings-label">AI Difficulty</span>
+                <span className="settings-label">{t.settings.aiDifficulty}</span>
                 <div
                   className="tavern-segmented"
                   role="group"
-                  aria-label="AI Difficulty"
+                  aria-label={t.settings.aiDifficulty}
                 >
                   <button
                     type="button"
@@ -144,7 +187,7 @@ export function SettingsSheet({
                       onSelectDifficulty('standard');
                     }}
                   >
-                    Standard
+                    {t.settings.standard}
                   </button>
                   <button
                     type="button"
@@ -160,13 +203,13 @@ export function SettingsSheet({
                       onSelectDifficulty('master');
                     }}
                   >
-                    Master
+                    {t.settings.master}
                   </button>
                 </div>
               </div>
 
               <div className="settings-row">
-                <span className="settings-label">AI Speed</span>
+                <span className="settings-label">{t.settings.aiSpeed}</span>
                 <button
                   type="button"
                   className="tavern-sheet-btn"
@@ -175,7 +218,9 @@ export function SettingsSheet({
                     onToggleSpeed();
                   }}
                 >
-                  {aiSpeed === 'fast' ? 'Fast (150ms)' : 'Normal (550ms)'}
+                  {aiSpeed === 'fast'
+                    ? t.settings.speedFast
+                    : t.settings.speedNormal}
                 </button>
               </div>
             </>
@@ -192,7 +237,7 @@ export function SettingsSheet({
               onNewGame(event);
             }}
           >
-            {mode === 'vs-ai' ? 'New Match' : 'New Game'}
+            {mode === 'vs-ai' ? t.settings.newMatch : t.settings.newGame}
           </button>
         </div>
       </div>

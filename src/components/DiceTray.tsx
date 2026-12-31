@@ -1,5 +1,6 @@
-import type { MouseEvent } from 'react';
+﻿import type { MouseEvent } from 'react';
 import type { Dice, DiceLocks, DieIndex } from '../engine/types';
+import { useI18n } from '../i18n/useI18n';
 import { DieFace } from './DieFace';
 
 export interface DiceTrayProps {
@@ -47,37 +48,55 @@ export function DiceTray({
   onSkipAiTurn,
   onNewGame,
 }: DiceTrayProps) {
+  const { t } = useI18n();
   const isVsAi = mode === 'vs-ai';
   const rollsRemaining = isGameOver ? 0 : 3 - rollsUsed;
 
-  const allLocked =
-    !isUnrolled &&
-    !isGameOver &&
-    locked[0] &&
-    locked[1] &&
-    locked[2] &&
-    locked[3] &&
-    locked[4];
+  const heldCount =
+    (locked[0] ? 1 : 0) +
+    (locked[1] ? 1 : 0) +
+    (locked[2] ? 1 : 0) +
+    (locked[3] ? 1 : 0) +
+    (locked[4] ? 1 : 0);
+
+  const allLocked = !isUnrolled && !isGameOver && heldCount === 5;
+
+  let holdHintText = '';
+  let holdHintActive = false;
+  if (!isGameOver) {
+    if (isAiTurn) {
+      holdHintText = t.dice.hintAiTurn;
+    } else if (isUnrolled || rollsUsed === 0) {
+      holdHintText = t.dice.hintUnrolled;
+    } else if (rollsUsed === 3) {
+      holdHintText = t.dice.hintPickScore;
+    } else if (heldCount === 0) {
+      holdHintText = t.dice.hintTapToHold;
+    } else {
+      holdHintText = t.dice.hintHeldCount(heldCount);
+      holdHintActive = true;
+    }
+  }
 
   let primaryLabel: string;
   let primaryDisabled: boolean;
   let isPrimaryNewGame = false;
 
   if (isGameOver) {
-    primaryLabel = isVsAi ? 'NEW MATCH' : 'PLAY AGAIN';
+    primaryLabel = isVsAi ? t.dice.newMatch : t.dice.playAgain;
     primaryDisabled = !onNewGame;
     isPrimaryNewGame = true;
   } else if (isAiTurn) {
-    primaryLabel = 'AI TURN...';
+    primaryLabel = t.dice.aiTurnBtn;
     primaryDisabled = true;
   } else if (!isUnrolled && rollsUsed === 3) {
-    primaryLabel = 'PICK A SCORE';
+    primaryLabel = t.dice.pickScore;
     primaryDisabled = true;
   } else if (!canRoll && allLocked) {
-    primaryLabel = 'UNLOCK A DIE';
+    primaryLabel = t.dice.unlockDie;
     primaryDisabled = true;
   } else {
-    primaryLabel = `ROLL · ${rollsRemaining} LEFT`;
+    primaryLabel = t.dice.rollLeft(rollsRemaining);
     primaryDisabled = !canRoll;
   }
 
@@ -103,8 +122,19 @@ export function DiceTray({
   };
 
   return (
-    <section className="tavern-dice-dock" aria-label="Dice Tray">
-      <div className="tavern-dice-row" role="group" aria-label="5 Dice">
+    <section className="tavern-dice-dock" aria-label={t.dice.trayAria}>
+      <p
+        className={
+          holdHintActive
+            ? 'tavern-hold-hint tavern-hold-hint--active'
+            : 'tavern-hold-hint'
+        }
+        aria-live="polite"
+      >
+        {holdHintText}
+      </p>
+
+      <div className="tavern-dice-row" role="group" aria-label={t.dice.groupAria}>
         {DIE_INDICES.map((index) => (
           <DieFace
             key={index}
@@ -134,20 +164,20 @@ export function DiceTray({
             type="button"
             className="tavern-secondary-btn"
             disabled={!canUndo}
-            title={canUndo ? 'Undo last score (Z)' : 'No score to undo'}
+            title={canUndo ? t.dice.undoTitleActive : t.dice.undoTitleDisabled}
             onClick={handleUndoClick}
           >
-            Undo
+            {t.dice.undo}
           </button>
         ) : (
           <button
             type="button"
             className="tavern-secondary-btn"
             disabled={!isAiTurn}
-            title={isAiTurn ? 'Skip AI turn animation' : 'Available during AI turn'}
+            title={isAiTurn ? t.dice.skipTitleActive : t.dice.skipTitleDisabled}
             onClick={handleSkipClick}
           >
-            Skip
+            {t.dice.skip}
           </button>
         )}
       </div>

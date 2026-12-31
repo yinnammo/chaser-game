@@ -1,7 +1,7 @@
-import { useEffect, useId, useRef, type MouseEvent } from 'react';
+﻿import { useEffect, useId, useRef, type MouseEvent } from 'react';
 import { CATEGORY_ORDER } from '../engine/types';
+import { useI18n } from '../i18n/useI18n';
 import type { MatchHistory } from '../storage/aiMatchStorage';
-import { CATEGORY_META } from './categoryMeta';
 
 export interface MatchHistoryDrawerProps {
   isOpen: boolean;
@@ -12,20 +12,18 @@ export interface MatchHistoryDrawerProps {
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), summary, [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const DATE_FORMATTER = new Intl.DateTimeFormat('en-US', {
-  month: 'short',
-  day: '2-digit',
-  hour: '2-digit',
-  minute: '2-digit',
-  hour12: false,
-});
-
-function formatCompletedAt(isoString: string): string {
+function formatCompletedAt(isoString: string, dateLocale: string): string {
   const date = new Date(isoString);
   if (Number.isNaN(date.getTime())) {
     return isoString;
   }
-  return DATE_FORMATTER.format(date);
+  return new Intl.DateTimeFormat(dateLocale, {
+    month: 'short',
+    day: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(date);
 }
 
 function blurOnPointerClick(event: MouseEvent<HTMLButtonElement>): void {
@@ -39,6 +37,7 @@ export function MatchHistoryDrawer({
   history,
   onClose,
 }: MatchHistoryDrawerProps) {
+  const { t } = useI18n();
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement | null>(null);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
@@ -135,15 +134,15 @@ export function MatchHistoryDrawer({
         <div className="cw-drawer-header">
           <div>
             <h2 id={titleId} className="cw-drawer-title">
-              Match History
+              {t.history.matchTitle}
             </h2>
-            <p className="cw-drawer-subtitle">Last 10 Vs. AI matches</p>
+            <p className="cw-drawer-subtitle">{t.history.matchSubtitle}</p>
           </div>
           <button
             ref={closeButtonRef}
             type="button"
             className="tavern-modal-close"
-            aria-label="Close match history"
+            aria-label={t.history.closeMatchAria}
             onClick={(event) => {
               blurOnPointerClick(event);
               onClose();
@@ -153,21 +152,21 @@ export function MatchHistoryDrawer({
           </button>
         </div>
 
-        <div className="cw-stats-row" aria-label="Lifetime Record">
+        <div className="cw-stats-row" aria-label={t.history.recordAria}>
           <div className="cw-stat-box">
-            <span className="cw-stat-box-label">WINS</span>
+            <span className="cw-stat-box-label">{t.history.wins}</span>
             <strong className="cw-stat-box-val cw-stat-box-val--win">
               {history.stats.wins}
             </strong>
           </div>
           <div className="cw-stat-box">
-            <span className="cw-stat-box-label">LOSSES</span>
+            <span className="cw-stat-box-label">{t.history.losses}</span>
             <strong className="cw-stat-box-val cw-stat-box-val--loss">
               {history.stats.losses}
             </strong>
           </div>
           <div className="cw-stat-box">
-            <span className="cw-stat-box-label">DRAWS</span>
+            <span className="cw-stat-box-label">{t.history.draws}</span>
             <strong className="cw-stat-box-val">{history.stats.draws}</strong>
           </div>
         </div>
@@ -175,9 +174,11 @@ export function MatchHistoryDrawer({
         <div className="cw-drawer-body">
           {history.entries.length === 0 ? (
             <div className="cw-history-empty">
-              <p className="cw-history-empty-title">No matches yet</p>
+              <p className="cw-history-empty-title">
+                {t.history.matchEmptyTitle}
+              </p>
               <p className="cw-history-empty-text">
-                Finish a 12-round Vs. AI match to record results here.
+                {t.history.matchEmptyText}
               </p>
             </div>
           ) : (
@@ -185,10 +186,10 @@ export function MatchHistoryDrawer({
               {history.entries.map((entry, index) => {
                 const outcomeLabel =
                   entry.winner === 'PLAYER_WIN'
-                    ? 'W'
+                    ? t.history.winShort
                     : entry.winner === 'AI_WIN'
-                      ? 'L'
-                      : 'D';
+                      ? t.history.lossShort
+                      : t.history.drawShort;
                 const outcomeClass =
                   entry.winner === 'PLAYER_WIN'
                     ? 'cw-outcome cw-outcome--win'
@@ -196,7 +197,9 @@ export function MatchHistoryDrawer({
                       ? 'cw-outcome cw-outcome--loss'
                       : 'cw-outcome cw-outcome--draw';
                 const diffLabel =
-                  entry.difficulty === 'master' ? 'MST' : 'STD';
+                  entry.difficulty === 'master'
+                    ? t.scoreStrip.mst
+                    : t.scoreStrip.std;
 
                 return (
                   <li key={entry.matchId} className="cw-history-item">
@@ -207,7 +210,7 @@ export function MatchHistoryDrawer({
                           <span className={outcomeClass}>{outcomeLabel}</span>
                           <span className="cw-history-diff">{diffLabel}</span>
                           <span className="cw-history-date">
-                            {formatCompletedAt(entry.completedAt)}
+                            {formatCompletedAt(entry.completedAt, t.dateLocale)}
                           </span>
                         </span>
                         <span className="cw-history-right">
@@ -220,14 +223,14 @@ export function MatchHistoryDrawer({
                       <table className="cw-match-breakdown">
                         <thead>
                           <tr>
-                            <th scope="col">Category</th>
-                            <th scope="col">You</th>
-                            <th scope="col">AI</th>
+                            <th scope="col">{t.history.categoryCol}</th>
+                            <th scope="col">{t.history.youCol}</th>
+                            <th scope="col">{t.history.aiCol}</th>
                           </tr>
                         </thead>
                         <tbody>
                           {CATEGORY_ORDER.map((category) => {
-                            const meta = CATEGORY_META[category];
+                            const meta = t.categories[category];
                             const pVal = entry.playerScores[category];
                             const aVal = entry.aiScores[category];
                             return (

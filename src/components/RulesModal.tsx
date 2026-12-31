@@ -1,9 +1,6 @@
-import { useEffect, type MouseEvent } from 'react';
-import {
-  BEAN_CATEGORIES,
-  CATEGORY_META,
-  SPECIAL_CATEGORIES,
-} from './categoryMeta';
+﻿import { useEffect, type MouseEvent } from 'react';
+import { useI18n } from '../i18n/useI18n';
+import { BEAN_CATEGORIES, SPECIAL_CATEGORIES } from './categoryMeta';
 
 export interface RulesModalProps {
   isOpen: boolean;
@@ -17,6 +14,8 @@ function blurOnPointerClick(event: MouseEvent<HTMLButtonElement>): void {
 }
 
 export function RulesModal({ isOpen, onClose }: RulesModalProps) {
+  const { t } = useI18n();
+
   useEffect(() => {
     if (!isOpen) {
       return;
@@ -50,12 +49,12 @@ export function RulesModal({ isOpen, onClose }: RulesModalProps) {
       >
         <div className="tavern-modal-header">
           <h2 id="rules-modal-title" className="tavern-modal-title">
-            Scoring Rules
+            {t.rulesModal.title}
           </h2>
           <button
             type="button"
             className="tavern-modal-close"
-            aria-label="Close rules"
+            aria-label={t.rulesModal.closeAria}
             onClick={(event) => {
               blurOnPointerClick(event);
               onClose();
@@ -67,25 +66,20 @@ export function RulesModal({ isOpen, onClose }: RulesModalProps) {
 
         <div className="tavern-modal-body">
           <div className="rules-callout">
-            <strong>Key Chaser Differences</strong>
+            <strong>{t.rulesModal.calloutTitle}</strong>
             <ul>
-              <li>12 rounds, up to 3 rolls per turn. Max score: 315.</li>
-              <li>No upper bonus and no 3-of-a-kind category.</li>
-              <li>
-                <strong>Choice</strong> requires at least <strong>2 pairs</strong> (sum of all 5).
-              </li>
-              <li>
-                <strong>Straight</strong> (1–5) = 40 pts;{' '}
-                <strong>Even Str.</strong> (2–6) = 30 pts.
-              </li>
+              <li>{t.rulesModal.bullet1}</li>
+              <li>{t.rulesModal.bullet2}</li>
+              <li>{t.rulesModal.bullet3}</li>
+              <li>{t.rulesModal.bullet4}</li>
             </ul>
           </div>
 
           <div className="rules-group">
-            <h3 className="rules-group-title">Specials</h3>
+            <h3 className="rules-group-title">{t.rulesModal.specials}</h3>
             <ul className="rules-list">
               {SPECIAL_CATEGORIES.map((id) => {
-                const meta = CATEGORY_META[id];
+                const meta = t.categories[id];
                 return (
                   <li key={id} className="rules-list-item">
                     <span className="rules-cat-name">{meta.label}</span>
@@ -97,10 +91,10 @@ export function RulesModal({ isOpen, onClose }: RulesModalProps) {
           </div>
 
           <div className="rules-group">
-            <h3 className="rules-group-title">Beans</h3>
+            <h3 className="rules-group-title">{t.rulesModal.beans}</h3>
             <ul className="rules-list">
               {BEAN_CATEGORIES.map((id) => {
-                const meta = CATEGORY_META[id];
+                const meta = t.categories[id];
                 return (
                   <li key={id} className="rules-list-item">
                     <span className="rules-cat-name">{meta.label}</span>

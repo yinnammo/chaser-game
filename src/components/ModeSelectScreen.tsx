@@ -1,4 +1,5 @@
-import type { MouseEvent } from 'react';
+﻿import type { MouseEvent } from 'react';
+import { useI18n } from '../i18n/useI18n';
 import type { MatchHistoryStats } from '../storage/aiMatchStorage';
 
 export interface ModeSelectScreenProps {
@@ -12,6 +13,12 @@ export interface ModeSelectScreenProps {
   readonly onSelectVsAi: (event: MouseEvent<HTMLButtonElement>) => void;
 }
 
+function blurOnPointerClick(event: MouseEvent<HTMLButtonElement>): void {
+  if (event.detail > 0) {
+    event.currentTarget.blur();
+  }
+}
+
 export function ModeSelectScreen({
   hasSoloProgress,
   soloTurn,
@@ -22,23 +29,44 @@ export function ModeSelectScreen({
   onSelectSolo,
   onSelectVsAi,
 }: ModeSelectScreenProps) {
+  const { locale, t, toggleLocale } = useI18n();
   const totalMatches = aiStats.wins + aiStats.losses + aiStats.draws;
 
   const soloBadgeText = hasSoloProgress
-    ? `In Progress · R${soloTurn}/12`
+    ? t.landing.inProgress(soloTurn)
     : bestScore !== null
-      ? `Best: ${bestScore}`
-      : 'Start';
+      ? t.landing.best(bestScore)
+      : t.landing.start;
 
   const aiBadgeText = hasMatchProgress
-    ? `In Progress · R${matchRound}/12`
+    ? t.landing.inProgress(matchRound)
     : totalMatches > 0
-      ? `${aiStats.wins}W · ${aiStats.losses}L · ${aiStats.draws}D`
-      : 'Start';
+      ? t.landing.record(aiStats.wins, aiStats.losses, aiStats.draws)
+      : t.landing.start;
 
   return (
     <div className="cw-viewport">
       <main className="cw-shell cw-landing">
+        <button
+          type="button"
+          className="cw-lang-pill"
+          aria-label={t.landing.toggleLangAria}
+          onClick={(event) => {
+            blurOnPointerClick(event);
+            toggleLocale();
+          }}
+        >
+          <span className={locale === 'zh-TW' ? 'cw-lang-opt--active' : ''}>
+            中
+          </span>
+          <span className="cw-lang-sep" aria-hidden="true">
+            /
+          </span>
+          <span className={locale === 'en' ? 'cw-lang-opt--active' : ''}>
+            EN
+          </span>
+        </button>
+
         <header className="cw-landing-hero">
           <div className="cw-landing-die" aria-hidden="true">
             <svg viewBox="0 0 100 100" width="44" height="44">
@@ -60,19 +88,17 @@ export function ModeSelectScreen({
             </svg>
           </div>
           <h1 className="cw-landing-title">Chaser</h1>
-          <p className="cw-landing-subtitle">
-            12-round tabletop dice game · Exact EV coach &amp; dual AI
-          </p>
+          <p className="cw-landing-subtitle">{t.landing.subtitle}</p>
         </header>
 
-        <section className="cw-mode-cards" aria-label="Select Game Mode">
+        <section className="cw-mode-cards" aria-label={t.settings.mode}>
           <button
             type="button"
             className="cw-mode-card"
             onClick={onSelectSolo}
           >
             <div className="cw-mode-card-head">
-              <span className="cw-mode-card-title">Solo Mode</span>
+              <span className="cw-mode-card-title">{t.landing.soloTitle}</span>
               <span
                 className={
                   hasSoloProgress
@@ -83,9 +109,7 @@ export function ModeSelectScreen({
                 {soloBadgeText}
               </span>
             </div>
-            <p className="cw-mode-card-desc">
-              Chase the 315-pt max with undo support and live EV coaching.
-            </p>
+            <p className="cw-mode-card-desc">{t.landing.soloDesc}</p>
           </button>
 
           <button
@@ -94,7 +118,7 @@ export function ModeSelectScreen({
             onClick={onSelectVsAi}
           >
             <div className="cw-mode-card-head">
-              <span className="cw-mode-card-title">Vs. AI Mode</span>
+              <span className="cw-mode-card-title">{t.landing.vsAiTitle}</span>
               <span
                 className={
                   hasMatchProgress
@@ -105,27 +129,33 @@ export function ModeSelectScreen({
                 {aiBadgeText}
               </span>
             </div>
-            <p className="cw-mode-card-desc">
-              Alternating 12-round match against Standard (~145) or Master (~175) AI.
-            </p>
+            <p className="cw-mode-card-desc">{t.landing.vsAiDesc}</p>
           </button>
         </section>
 
         <details className="cw-quick-rules">
-          <summary className="cw-quick-rules-summary">Quick Rules</summary>
+          <summary className="cw-quick-rules-summary">
+            {t.landing.quickRules}
+          </summary>
           <ul className="cw-quick-rules-list">
-            <li>12 rounds, up to 3 rolls per turn. Max score: 315.</li>
+            <li>{t.landing.rulesLine1}</li>
             <li>
-              Unlike Yahtzee: <strong>no upper bonus</strong> and{' '}
-              <strong>no 3-of-a-kind</strong>.
+              {t.landing.rulesLine2Before}
+              <strong>{t.landing.rulesLine2NoUpper}</strong>
+              {t.landing.rulesLine2Middle}
+              <strong>{t.landing.rulesLine2NoThree}</strong>
             </li>
             <li>
-              <strong>Choice</strong> requires at least <strong>2 pairs</strong> (sum of all 5).
+              {t.landing.rulesLine3Before}
+              <strong>{t.landing.rulesLine3Choice}</strong>
+              {t.landing.rulesLine3Middle}
+              <strong>{t.landing.rulesLine3TwoPairs}</strong>
+              {t.landing.rulesLine3After}
             </li>
             <li>
-              <strong>Straight</strong> (1-2-3-4-5) = <strong>40</strong>,{' '}
-              <strong>Even Str.</strong> (2-3-4-5-6) = <strong>30</strong>,{' '}
-              <strong>Chase Off</strong> (5 of a kind) = <strong>50</strong>.
+              <strong>{t.landing.rulesLine4Straight}</strong> ·{' '}
+              <strong>{t.landing.rulesLine4Even}</strong> ·{' '}
+              <strong>{t.landing.rulesLine4Chase}</strong>
             </li>
           </ul>
         </details>

@@ -1,4 +1,5 @@
-import type { MouseEvent } from 'react';
+﻿import type { MouseEvent } from 'react';
+import { useI18n } from '../i18n/useI18n';
 
 export interface TopIconBarProps {
   roundLabel: string;
@@ -35,14 +36,16 @@ export function TopIconBar({
   onToggleHistory,
   onToggleSettings,
 }: TopIconBarProps) {
+  const { t } = useI18n();
+
   return (
     <header className="tavern-topbar">
       <div className="tavern-topbar-left">
         <button
           type="button"
           className="tavern-icon-btn"
-          aria-label="Home"
-          title="Home"
+          aria-label={t.topBar.home}
+          title={t.topBar.home}
           onClick={(event) => {
             blurOnPointerClick(event);
             onHome(event);
@@ -64,7 +67,10 @@ export function TopIconBar({
           </svg>
         </button>
 
-        <span className="tavern-round-pill" aria-label={`Round ${roundLabel}`}>
+        <span
+          className="tavern-round-pill"
+          aria-label={t.topBar.roundAria(roundLabel)}
+        >
           {roundLabel}
         </span>
 
@@ -76,7 +82,11 @@ export function TopIconBar({
         </span>
       </div>
 
-      <div className="tavern-topbar-right" role="toolbar" aria-label="Game controls">
+      <div
+        className="tavern-topbar-right"
+        role="toolbar"
+        aria-label={t.topBar.controlsAria}
+      >
         <button
           type="button"
           className={
@@ -84,10 +94,10 @@ export function TopIconBar({
               ? 'tavern-icon-btn tavern-icon-btn--active'
               : 'tavern-icon-btn'
           }
-          aria-label="Rules"
+          aria-label={t.topBar.rules}
           aria-expanded={isRulesOpen}
           aria-haspopup="dialog"
-          title="Rules"
+          title={t.topBar.rules}
           onClick={(event) => {
             blurOnPointerClick(event);
             onToggleRules();
@@ -117,10 +127,10 @@ export function TopIconBar({
               ? 'tavern-icon-btn tavern-icon-btn--active'
               : 'tavern-icon-btn'
           }
-          aria-label="Strategy Coach"
+          aria-label={t.topBar.coach}
           aria-expanded={isCoachOpen}
           aria-haspopup="dialog"
-          title="Strategy Coach"
+          title={t.topBar.coach}
           onClick={(event) => {
             blurOnPointerClick(event);
             onToggleCoach();
@@ -150,10 +160,10 @@ export function TopIconBar({
               ? 'tavern-icon-btn tavern-icon-btn--active'
               : 'tavern-icon-btn'
           }
-          aria-label="History"
+          aria-label={t.topBar.history}
           aria-expanded={isHistoryOpen}
           aria-haspopup="dialog"
-          title="History"
+          title={t.topBar.history}
           onClick={(event) => {
             blurOnPointerClick(event);
             onToggleHistory();
@@ -183,10 +193,10 @@ export function TopIconBar({
               ? 'tavern-icon-btn tavern-icon-btn--active'
               : 'tavern-icon-btn'
           }
-          aria-label="Settings"
+          aria-label={t.topBar.settings}
           aria-expanded={isSettingsOpen}
           aria-haspopup="dialog"
-          title="Settings"
+          title={t.topBar.settings}
           onClick={(event) => {
             blurOnPointerClick(event);
             onToggleSettings();

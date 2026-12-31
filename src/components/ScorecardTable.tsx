@@ -1,11 +1,8 @@
-import type { MouseEvent } from 'react';
+﻿import type { MouseEvent } from 'react';
 import { getAllCategoryPreviews } from '../engine/scoring';
 import type { CategoryId, GameState } from '../engine/types';
-import {
-  BEAN_CATEGORIES,
-  CATEGORY_META,
-  SPECIAL_CATEGORIES,
-} from './categoryMeta';
+import { useI18n } from '../i18n/useI18n';
+import { BEAN_CATEGORIES, SPECIAL_CATEGORIES } from './categoryMeta';
 
 export interface ScorecardTableProps {
   state: GameState;
@@ -24,6 +21,7 @@ export function ScorecardTable({
   onCommitCategory,
   onRequestZeroConfirm,
 }: ScorecardTableProps) {
+  const { t } = useI18n();
   const isInteractivePhase = state.phase === 'IN_TURN';
   const previews = isInteractivePhase
     ? getAllCategoryPreviews(state.dice, state.scores)
@@ -43,7 +41,7 @@ export function ScorecardTable({
   };
 
   const renderCell = (category: CategoryId) => {
-    const meta = CATEGORY_META[category];
+    const meta = t.categories[category];
     const committed = state.scores[category];
     const preview = previews !== null ? previews[category] : null;
     const isCommitted = committed !== null;
@@ -62,8 +60,8 @@ export function ScorecardTable({
           }
           aria-label={
             isZeroPreview
-              ? `Score ${meta.label} for 0 points (requires confirmation)`
-              : `Score ${meta.label} for ${preview} points`
+              ? t.scorecard.scoreZeroAria(meta.label)
+              : t.scorecard.scorePtsAria(meta.label, preview)
           }
           onClick={(event) => handleCategoryClick(event, category, preview)}
         >
@@ -88,8 +86,8 @@ export function ScorecardTable({
         }
         aria-label={
           isCommitted
-            ? `${meta.label}: ${committed} points`
-            : `${meta.label}: empty`
+            ? t.scorecard.committedAria(meta.label, committed)
+            : t.scorecard.emptyAria(meta.label)
         }
       >
         <span className="tavern-cell-text">
@@ -104,15 +102,12 @@ export function ScorecardTable({
   };
 
   return (
-    <section
-      className="tavern-scorecard"
-      aria-label="Scorecard"
-    >
+    <section className="tavern-scorecard" aria-label={t.scorecard.soloAria}>
       <div className="tavern-scorecard-cols">
         <div className="tavern-col">
           <div className="tavern-col-head">
-            <span className="tavern-col-title">SPECIALS</span>
-            <span className="tavern-col-sub">PTS</span>
+            <span className="tavern-col-title">{t.scorecard.specials}</span>
+            <span className="tavern-col-sub">{t.scorecard.pts}</span>
           </div>
           <div className="tavern-col-rows">
             {SPECIAL_CATEGORIES.map(renderCell)}
@@ -121,8 +116,8 @@ export function ScorecardTable({
 
         <div className="tavern-col">
           <div className="tavern-col-head">
-            <span className="tavern-col-title">BEANS</span>
-            <span className="tavern-col-sub">PTS</span>
+            <span className="tavern-col-title">{t.scorecard.beans}</span>
+            <span className="tavern-col-sub">{t.scorecard.pts}</span>
           </div>
           <div className="tavern-col-rows">
             {BEAN_CATEGORIES.map(renderCell)}

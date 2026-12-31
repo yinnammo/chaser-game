@@ -1,8 +1,9 @@
-import type { MouseEvent } from 'react';
+﻿import type { MouseEvent } from 'react';
 import type { ActionEvaluation } from '../engine/solver/dp';
+import { useI18n } from '../i18n/useI18n';
 import {
   formatDeltaEv,
-  formatTurnActionInline,
+  formatTurnActionText,
   getReviewTier,
 } from './coachFormat';
 
@@ -23,21 +24,23 @@ export function ReviewBanner({
   isEnabled,
   onDismiss,
 }: ReviewBannerProps) {
+  const { t } = useI18n();
+
   if (!isEnabled || evaluation === null) {
     return null;
   }
 
   const tier = getReviewTier(evaluation.evLoss);
   const deltaText = formatDeltaEv(evaluation.evLoss);
-  const bestLabel = formatTurnActionInline(evaluation.bestAction);
+  const bestLabel = formatTurnActionText(evaluation.bestAction, t);
 
   let tierLabel: string;
   if (tier === 'optimal') {
-    tierLabel = 'Optimal';
+    tierLabel = t.coach.optimal;
   } else if (tier === 'minor') {
-    tierLabel = 'Minor Loss';
+    tierLabel = t.coach.minorLoss;
   } else {
-    tierLabel = 'Mistake';
+    tierLabel = t.coach.mistake;
   }
 
   return (
@@ -45,19 +48,21 @@ export function ReviewBanner({
       className={`tavern-review-toast tavern-review-toast--${tier}`}
       role="status"
       aria-live="polite"
-      aria-label="Post-move Review"
+      aria-label={t.coach.reviewAria}
     >
       <div className="tavern-review-content">
         <span className="tavern-review-tier">{tierLabel}</span>
         <strong className="tavern-review-delta">{deltaText}</strong>
         {tier !== 'optimal' && (
-          <span className="tavern-review-best">Best: {bestLabel}</span>
+          <span className="tavern-review-best">
+            {t.coach.bestPrefix(bestLabel)}
+          </span>
         )}
       </div>
       <button
         type="button"
         className="tavern-review-close"
-        aria-label="Dismiss review"
+        aria-label={t.coach.dismissReviewAria}
         onClick={(event) => {
           blurOnPointerClick(event);
           onDismiss();

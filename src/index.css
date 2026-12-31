@@ -140,12 +140,50 @@ button {
    ============================================================================ */
 
 .cw-landing {
+  position: relative;
   min-height: 100dvh;
   padding: 36px 20px 28px;
   display: flex;
   flex-direction: column;
   justify-content: center;
   gap: 22px;
+}
+
+.cw-lang-pill {
+  position: absolute;
+  top: max(14px, env(safe-area-inset-top));
+  right: 16px;
+  border-radius: 999px;
+  border: 1px solid var(--cw-border);
+  background: var(--cw-card);
+  color: var(--cw-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  padding: 5px 11px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(28, 25, 23, 0.06);
+  transition: border-color 120ms ease;
+}
+
+.cw-lang-pill:hover {
+  border-color: var(--cw-amber);
+}
+
+.cw-lang-pill:focus-visible {
+  outline: 2px solid var(--cw-amber-strong);
+  outline-offset: 2px;
+}
+
+.cw-lang-opt--active {
+  color: var(--cw-amber-ink);
+  font-weight: 900;
+}
+
+.cw-lang-sep {
+  opacity: 0.5;
 }
 
 .cw-landing-hero {
@@ -920,11 +958,28 @@ button.tavern-cell:focus-visible {
   background: var(--cw-card);
   border: 1px solid var(--cw-border);
   border-radius: 14px;
-  padding: 8px 10px 10px;
+  padding: 6px 10px 10px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
   box-shadow: 0 4px 12px rgba(28, 25, 23, 0.06);
+}
+
+.tavern-hold-hint {
+  margin: 0;
+  height: 17px;
+  line-height: 17px;
+  text-align: center;
+  font-size: 0.69rem;
+  font-weight: 600;
+  color: var(--cw-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tavern-hold-hint--active {
+  color: var(--cw-amber-ink);
 }
 
 .tavern-dice-row {
@@ -1940,7 +1995,13 @@ button.tavern-cell:focus-visible {
 
   .tavern-cell,
   .tavern-match-row {
-    height: 44px;
+    height: 42px;
+  }
+
+  .tavern-hold-hint {
+    height: 15px;
+    line-height: 15px;
+    font-size: 0.66rem;
   }
 
   .tavern-cell-label {

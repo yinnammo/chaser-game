@@ -1,5 +1,6 @@
-import type { MouseEvent } from 'react';
+﻿import type { MouseEvent } from 'react';
 import type { AiDifficulty, MatchWinner } from '../engine/matchReducer';
+import { useI18n } from '../i18n/useI18n';
 
 export interface MatchOverBannerProps {
   winner: MatchWinner;
@@ -24,20 +25,23 @@ export function MatchOverBanner({
   onRematch,
   onInspectBoard,
 }: MatchOverBannerProps) {
+  const { t } = useI18n();
+
   let title: string;
   let variantClass: string;
   if (winner === 'PLAYER_WIN') {
-    title = 'You Win!';
+    title = t.gameOver.win;
     variantClass = 'cw-end-card--win';
   } else if (winner === 'AI_WIN') {
-    title = 'AI Wins';
+    title = t.gameOver.loss;
     variantClass = 'cw-end-card--loss';
   } else {
-    title = 'Draw Game';
+    title = t.gameOver.draw;
     variantClass = 'cw-end-card--draw';
   }
 
-  const difficultyLabel = difficulty === 'master' ? 'Master' : 'Standard';
+  const difficultyLabel =
+    difficulty === 'master' ? t.settings.master : t.settings.standard;
 
   return (
     <div
@@ -49,7 +53,7 @@ export function MatchOverBanner({
         className={`cw-modal cw-modal--compact cw-end-card ${variantClass}`}
         role="dialog"
         aria-modal="true"
-        aria-label="Match Over Summary"
+        aria-label={t.gameOver.matchAria}
         onClick={(event) => event.stopPropagation()}
       >
         <div className="cw-end-head">
@@ -59,14 +63,14 @@ export function MatchOverBanner({
 
         <div className="cw-end-match-grid">
           <div className="cw-end-player-box cw-end-player-box--you">
-            <span className="cw-end-score-label">YOU</span>
+            <span className="cw-end-score-label">{t.scoreStrip.you}</span>
             <strong className="cw-end-match-num">{playerTotal}</strong>
           </div>
           <span className="cw-end-vs" aria-hidden="true">
             :
           </span>
           <div className="cw-end-player-box cw-end-player-box--ai">
-            <span className="cw-end-score-label">AI</span>
+            <span className="cw-end-score-label">{t.scoreStrip.ai}</span>
             <strong className="cw-end-match-num">{aiTotal}</strong>
           </div>
         </div>
@@ -80,7 +84,7 @@ export function MatchOverBanner({
               onRematch();
             }}
           >
-            New Match
+            {t.gameOver.newMatch}
           </button>
           <button
             type="button"
@@ -90,7 +94,7 @@ export function MatchOverBanner({
               onInspectBoard();
             }}
           >
-            Inspect Board
+            {t.gameOver.inspectBoard}
           </button>
         </div>
       </section>
