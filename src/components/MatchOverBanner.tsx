@@ -7,6 +7,7 @@ export interface MatchOverBannerProps {
   aiTotal: number;
   difficulty: AiDifficulty;
   onRematch: () => void;
+  onInspectBoard: () => void;
 }
 
 function blurOnPointerClick(event: MouseEvent<HTMLButtonElement>): void {
@@ -21,57 +22,78 @@ export function MatchOverBanner({
   aiTotal,
   difficulty,
   onRematch,
+  onInspectBoard,
 }: MatchOverBannerProps) {
   let title: string;
-  let bannerClass = 'game-over-banner match-over-banner';
+  let variantClass: string;
   if (winner === 'PLAYER_WIN') {
-    title = '你贏了 / Victory';
-    bannerClass += ' match-over-banner--win';
+    title = 'You Win!';
+    variantClass = 'cw-end-card--win';
   } else if (winner === 'AI_WIN') {
-    title = 'AI 獲勝 / Defeat';
-    bannerClass += ' match-over-banner--loss';
+    title = 'AI Wins';
+    variantClass = 'cw-end-card--loss';
   } else {
-    title = '平手 / Draw';
-    bannerClass += ' match-over-banner--draw';
+    title = 'Draw Game';
+    variantClass = 'cw-end-card--draw';
   }
 
-  const difficultyLabel =
-    difficulty === 'master' ? '大師 / Master' : '標準 / Standard';
-
-  const handleRematchClick = (event: MouseEvent<HTMLButtonElement>) => {
-    blurOnPointerClick(event);
-    onRematch();
-  };
+  const difficultyLabel = difficulty === 'master' ? 'Master' : 'Standard';
 
   return (
-    <section
-      className={bannerClass}
-      aria-label="對戰結算 / Match Over Summary"
-      aria-live="polite"
+    <div
+      className="cw-modal-backdrop"
+      role="presentation"
+      onClick={onInspectBoard}
     >
-      <div className="game-over-content">
-        <div className="game-over-headings">
-          <h2 className="game-over-title">{title}</h2>
-          <span className="match-difficulty-badge">{difficultyLabel}</span>
+      <section
+        className={`cw-modal cw-modal--compact cw-end-card ${variantClass}`}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Match Over Summary"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="cw-end-head">
+          <h2 className="cw-end-title">{title}</h2>
+          <span className="cw-mode-badge">{difficultyLabel}</span>
         </div>
 
-        <p className="game-over-score">
-          <span className="game-over-score-label">最終比分 / Final Score</span>
-          <strong className="game-over-score-value">
-            你 {playerTotal} : AI {aiTotal}
-          </strong>
-        </p>
-      </div>
+        <div className="cw-end-match-grid">
+          <div className="cw-end-player-box cw-end-player-box--you">
+            <span className="cw-end-score-label">YOU</span>
+            <strong className="cw-end-match-num">{playerTotal}</strong>
+          </div>
+          <span className="cw-end-vs" aria-hidden="true">
+            :
+          </span>
+          <div className="cw-end-player-box cw-end-player-box--ai">
+            <span className="cw-end-score-label">AI</span>
+            <strong className="cw-end-match-num">{aiTotal}</strong>
+          </div>
+        </div>
 
-      <div className="game-over-actions">
-        <button
-          type="button"
-          className="btn btn--primary"
-          onClick={handleRematchClick}
-        >
-          再戰一局 / Rematch
-        </button>
-      </div>
-    </section>
+        <div className="cw-end-actions">
+          <button
+            type="button"
+            className="cw-btn cw-btn--primary"
+            onClick={(event) => {
+              blurOnPointerClick(event);
+              onRematch();
+            }}
+          >
+            New Match
+          </button>
+          <button
+            type="button"
+            className="cw-btn cw-btn--secondary"
+            onClick={(event) => {
+              blurOnPointerClick(event);
+              onInspectBoard();
+            }}
+          >
+            Inspect Board
+          </button>
+        </div>
+      </section>
+    </div>
   );
 }

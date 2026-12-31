@@ -25,96 +25,111 @@ export function ModeSelectScreen({
   const totalMatches = aiStats.wins + aiStats.losses + aiStats.draws;
 
   const soloBadgeText = hasSoloProgress
-    ? `進行中 · 回合 ${soloTurn} / 12`
+    ? `In Progress · R${soloTurn}/12`
     : bestScore !== null
-      ? `個人最佳：${bestScore} 分`
-      : '開始新局 / Start';
+      ? `Best: ${bestScore}`
+      : 'Start';
 
   const aiBadgeText = hasMatchProgress
-    ? `對戰中 · 回合 ${matchRound} / 12`
+    ? `In Progress · R${matchRound}/12`
     : totalMatches > 0
-      ? `累計戰績 ${aiStats.wins}-${aiStats.losses}-${aiStats.draws}`
-      : '開始對戰 / Start';
+      ? `${aiStats.wins}W · ${aiStats.losses}L · ${aiStats.draws}D`
+      : 'Start';
 
   return (
-    <main className="app mode-select">
-      <header className="mode-select-hero">
-        <h1 className="mode-select-title">追擊者 / Chaser</h1>
-        <p className="mode-select-subtitle">
-          12 回合策略骰子遊戲 · 精確期望值教練 × 雙難度 AI
-        </p>
-      </header>
-
-      <section
-        className="mode-cards"
-        aria-label="選擇遊戲模式 / Select Game Mode"
-      >
-        <button
-          type="button"
-          className="mode-card"
-          onClick={onSelectSolo}
-        >
-          <div className="mode-card-header">
-            <span className="mode-card-title">單人挑戰 / Solo Mode</span>
-            <span
-              className={
-                hasSoloProgress
-                  ? 'mode-card-badge mode-card-badge--resume'
-                  : 'mode-card-badge'
-              }
-            >
-              {soloBadgeText}
-            </span>
+    <div className="cw-viewport">
+      <main className="cw-shell cw-landing">
+        <header className="cw-landing-hero">
+          <div className="cw-landing-die" aria-hidden="true">
+            <svg viewBox="0 0 100 100" width="44" height="44">
+              <rect
+                x="4"
+                y="4"
+                width="92"
+                height="92"
+                rx="18"
+                fill="#FFFFFF"
+                stroke="#D6CFC2"
+                strokeWidth="4"
+              />
+              <circle cx="28" cy="28" r="9" fill="#1C1917" />
+              <circle cx="72" cy="28" r="9" fill="#1C1917" />
+              <circle cx="50" cy="50" r="10" fill="#B91C1C" />
+              <circle cx="28" cy="72" r="9" fill="#1C1917" />
+              <circle cx="72" cy="72" r="9" fill="#1C1917" />
+            </svg>
           </div>
-          <p className="mode-card-desc">
-            12 回合衝刺高分（上限 315），支援單步撤回與策略教練。
+          <h1 className="cw-landing-title">Chaser</h1>
+          <p className="cw-landing-subtitle">
+            12-round tabletop dice game · Exact EV coach &amp; dual AI
           </p>
-        </button>
+        </header>
 
-        <button
-          type="button"
-          className="mode-card"
-          onClick={onSelectVsAi}
-        >
-          <div className="mode-card-header">
-            <span className="mode-card-title">對戰 AI / Vs. AI Mode</span>
-            <span
-              className={
-                hasMatchProgress
-                  ? 'mode-card-badge mode-card-badge--resume'
-                  : 'mode-card-badge'
-              }
-            >
-              {aiBadgeText}
-            </span>
-          </div>
-          <p className="mode-card-desc">
-            隨機先手 12 回合輪流對決（標準均分 ~145／大師精確 DP ~175）。
-          </p>
-        </button>
-      </section>
+        <section className="cw-mode-cards" aria-label="Select Game Mode">
+          <button
+            type="button"
+            className="cw-mode-card"
+            onClick={onSelectSolo}
+          >
+            <div className="cw-mode-card-head">
+              <span className="cw-mode-card-title">Solo Mode</span>
+              <span
+                className={
+                  hasSoloProgress
+                    ? 'cw-mode-badge cw-mode-badge--resume'
+                    : 'cw-mode-badge'
+                }
+              >
+                {soloBadgeText}
+              </span>
+            </div>
+            <p className="cw-mode-card-desc">
+              Chase the 315-pt max with undo support and live EV coaching.
+            </p>
+          </button>
 
-      <details className="quick-rules">
-        <summary className="quick-rules-summary">
-          快速規則 / Quick Rules
-        </summary>
-        <ul className="quick-rules-list">
-          <li>12 回合、每回合最多擲 3 次、每次可自選鎖定骰子。</li>
-          <li>
-            關鍵規則提醒（與 Yahtzee 不同）：<strong>無上區獎勵</strong>、
-            <strong>無三條</strong>。
-          </li>
-          <li>
-            <strong>全選 / Choice</strong> 需<strong>至少兩對</strong>才能計分。
-          </li>
-          <li>
-            <strong>順子 / Straight (1-2-3-4-5)</strong> 得 <strong>40 分</strong>
-            、<strong>偶順 / Even Straight (2-3-4-5-6)</strong> 得{' '}
-            <strong>30 分</strong>、<strong>五同花 / Chase off</strong> 得{' '}
-            <strong>50 分</strong>。
-          </li>
-        </ul>
-      </details>
-    </main>
+          <button
+            type="button"
+            className="cw-mode-card cw-mode-card--ai"
+            onClick={onSelectVsAi}
+          >
+            <div className="cw-mode-card-head">
+              <span className="cw-mode-card-title">Vs. AI Mode</span>
+              <span
+                className={
+                  hasMatchProgress
+                    ? 'cw-mode-badge cw-mode-badge--ai-resume'
+                    : 'cw-mode-badge cw-mode-badge--ai'
+                }
+              >
+                {aiBadgeText}
+              </span>
+            </div>
+            <p className="cw-mode-card-desc">
+              Alternating 12-round match against Standard (~145) or Master (~175) AI.
+            </p>
+          </button>
+        </section>
+
+        <details className="cw-quick-rules">
+          <summary className="cw-quick-rules-summary">Quick Rules</summary>
+          <ul className="cw-quick-rules-list">
+            <li>12 rounds, up to 3 rolls per turn. Max score: 315.</li>
+            <li>
+              Unlike Yahtzee: <strong>no upper bonus</strong> and{' '}
+              <strong>no 3-of-a-kind</strong>.
+            </li>
+            <li>
+              <strong>Choice</strong> requires at least <strong>2 pairs</strong> (sum of all 5).
+            </li>
+            <li>
+              <strong>Straight</strong> (1-2-3-4-5) = <strong>40</strong>,{' '}
+              <strong>Even Str.</strong> (2-3-4-5-6) = <strong>30</strong>,{' '}
+              <strong>Chase Off</strong> (5 of a kind) = <strong>50</strong>.
+            </li>
+          </ul>
+        </details>
+      </main>
+    </div>
   );
 }

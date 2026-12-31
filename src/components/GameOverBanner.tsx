@@ -6,6 +6,7 @@ export interface GameOverBannerProps {
   canUndo: boolean;
   onUndoLastScore: () => void;
   onPlayAgain: () => void;
+  onInspectBoard: () => void;
 }
 
 const MAX_TOTAL_SCORE = 315;
@@ -22,58 +23,73 @@ export function GameOverBanner({
   canUndo,
   onUndoLastScore,
   onPlayAgain,
+  onInspectBoard,
 }: GameOverBannerProps) {
-  const handleUndoClick = (event: MouseEvent<HTMLButtonElement>) => {
-    blurOnPointerClick(event);
-    onUndoLastScore();
-  };
-
-  const handlePlayAgainClick = (event: MouseEvent<HTMLButtonElement>) => {
-    blurOnPointerClick(event);
-    onPlayAgain();
-  };
-
   return (
-    <section
-      className="game-over-banner"
-      aria-label="本局結算 / Game Over Summary"
-      aria-live="polite"
+    <div
+      className="cw-modal-backdrop"
+      role="presentation"
+      onClick={onInspectBoard}
     >
-      <div className="game-over-content">
-        <div className="game-over-headings">
-          <h2 className="game-over-title">本局結束 / Game Over</h2>
+      <section
+        className="cw-modal cw-modal--compact cw-end-card"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Game Over Summary"
+        onClick={(event) => event.stopPropagation()}
+      >
+        <div className="cw-end-head">
+          <h2 className="cw-end-title">Game Over</h2>
           {isNewBest && (
-            <span className="new-best-badge">
-              新個人最佳 / New Personal Best
+            <span className="cw-mode-badge cw-mode-badge--resume">
+              New Best!
             </span>
           )}
         </div>
 
-        <p className="game-over-score">
-          <span className="game-over-score-label">最終總分 / Final Score</span>
-          <strong className="game-over-score-value">{totalScore}</strong>
-          <span className="game-over-score-max"> / {MAX_TOTAL_SCORE}</span>
-        </p>
-      </div>
+        <div className="cw-end-score-box">
+          <span className="cw-end-score-label">FINAL SCORE</span>
+          <strong className="cw-end-score-num">
+            {totalScore}
+            <span className="cw-end-score-max"> / {MAX_TOTAL_SCORE}</span>
+          </strong>
+        </div>
 
-      <div className="game-over-actions">
-        {canUndo && (
+        <div className="cw-end-actions">
           <button
             type="button"
-            className="btn btn--secondary"
-            onClick={handleUndoClick}
+            className="cw-btn cw-btn--primary"
+            onClick={(event) => {
+              blurOnPointerClick(event);
+              onPlayAgain();
+            }}
           >
-            撤回最後填格 / Undo Last Score
+            Play Again
           </button>
-        )}
-        <button
-          type="button"
-          className="btn btn--primary"
-          onClick={handlePlayAgainClick}
-        >
-          再玩一局 / Play Again
-        </button>
-      </div>
-    </section>
+          <button
+            type="button"
+            className="cw-btn cw-btn--secondary"
+            onClick={(event) => {
+              blurOnPointerClick(event);
+              onInspectBoard();
+            }}
+          >
+            Inspect Board
+          </button>
+          {canUndo && (
+            <button
+              type="button"
+              className="cw-btn cw-btn--ghost"
+              onClick={(event) => {
+                blurOnPointerClick(event);
+                onUndoLastScore();
+              }}
+            >
+              Undo Last Score
+            </button>
+          )}
+        </div>
+      </section>
+    </div>
   );
 }

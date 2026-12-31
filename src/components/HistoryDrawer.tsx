@@ -14,9 +14,8 @@ const MAX_TOTAL_SCORE = 315;
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), summary, [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const DATE_FORMATTER = new Intl.DateTimeFormat('zh-TW', {
-  year: 'numeric',
-  month: '2-digit',
+const DATE_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
   day: '2-digit',
   hour: '2-digit',
   minute: '2-digit',
@@ -118,103 +117,94 @@ export function HistoryDrawer({
     return null;
   }
 
-  const handleBackdropClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget) {
-      onClose();
-    }
-  };
-
-  const handleCloseClick = (event: MouseEvent<HTMLButtonElement>) => {
-    blurOnPointerClick(event);
-    onClose();
-  };
-
   return (
     <div
-      className="drawer-backdrop"
+      className="cw-drawer-backdrop"
       role="presentation"
-      onClick={handleBackdropClick}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
     >
       <div
         ref={dialogRef}
-        className="history-drawer"
+        className="cw-drawer"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
       >
-        <div className="drawer-header">
+        <div className="cw-drawer-header">
           <div>
-            <h2 id={titleId} className="drawer-title">
-              歷史紀錄 / History
+            <h2 id={titleId} className="cw-drawer-title">
+              Solo History
             </h2>
-            <p className="drawer-subtitle">保留最近 10 局完賽成績</p>
+            <p className="cw-drawer-subtitle">Last 10 completed games</p>
           </div>
           <button
             ref={closeButtonRef}
             type="button"
-            className="btn btn--header"
-            onClick={handleCloseClick}
+            className="tavern-modal-close"
+            aria-label="Close history"
+            onClick={(event) => {
+              blurOnPointerClick(event);
+              onClose();
+            }}
           >
-            關閉 / Close
+            ×
           </button>
         </div>
 
-        <div className="history-best-card">
-          <span className="history-best-label">
-            歷史個人最佳 / Personal Best
-          </span>
-          <strong className="history-best-value">
+        <div className="cw-history-best">
+          <span className="cw-history-best-label">PERSONAL BEST</span>
+          <strong className="cw-history-best-val">
             {history.bestScore === null
               ? '—'
               : `${history.bestScore} / ${MAX_TOTAL_SCORE}`}
           </strong>
         </div>
 
-        <div className="history-list-wrap">
+        <div className="cw-drawer-body">
           {history.entries.length === 0 ? (
-            <div className="history-empty">
-              <p className="history-empty-title">尚無完賽紀錄</p>
-              <p className="history-empty-text">
-                完成一局 12 回合的追擊者遊戲後，成績將自動儲存於此。
+            <div className="cw-history-empty">
+              <p className="cw-history-empty-title">No games yet</p>
+              <p className="cw-history-empty-text">
+                Finish a 12-round solo game to record your score here.
               </p>
             </div>
           ) : (
-            <ul className="history-list">
+            <ul className="cw-history-list">
               {history.entries.map((entry, index) => (
-                <li key={entry.gameId} className="history-item">
-                  <details className="history-details">
-                    <summary className="history-summary">
-                      <span className="history-summary-left">
-                        <span className="history-index">#{index + 1}</span>
-                        <span className="history-date">
+                <li key={entry.gameId} className="cw-history-item">
+                  <details className="cw-history-details">
+                    <summary className="cw-history-summary">
+                      <span className="cw-history-left">
+                        <span className="cw-history-idx">#{index + 1}</span>
+                        <span className="cw-history-date">
                           {formatCompletedAt(entry.completedAt)}
                         </span>
                       </span>
-                      <span className="history-summary-right">
-                        <strong className="history-score">
+                      <span className="cw-history-right">
+                        <strong className="cw-history-score">
                           {entry.totalScore}
                         </strong>
-                        <span className="history-score-max">
+                        <span className="cw-history-max">
                           {' '}
                           / {MAX_TOTAL_SCORE}
                         </span>
                       </span>
                     </summary>
 
-                    <dl className="history-breakdown">
+                    <dl className="cw-breakdown">
                       {CATEGORY_ORDER.map((category) => {
                         const meta = CATEGORY_META[category];
                         const value = entry.scorecard[category];
                         return (
-                          <div key={category} className="history-breakdown-row">
-                            <dt className="history-breakdown-cat">
-                              {meta.zhLabel} / {meta.enLabel}
-                            </dt>
+                          <div key={category} className="cw-breakdown-row">
+                            <dt>{meta.label}</dt>
                             <dd
                               className={
-                                value === 0
-                                  ? 'history-breakdown-val history-breakdown-val--zero'
-                                  : 'history-breakdown-val'
+                                value === 0 ? 'cw-val-zero' : undefined
                               }
                             >
                               {value === null ? '—' : value}

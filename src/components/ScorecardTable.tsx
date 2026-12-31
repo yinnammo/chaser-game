@@ -67,7 +67,10 @@ export function ScorecardTable({
           }
           onClick={(event) => handleCategoryClick(event, category, preview)}
         >
-          <span className="tavern-cell-label">{meta.label}</span>
+          <span className="tavern-cell-text">
+            <span className="tavern-cell-label">{meta.label}</span>
+            <span className="tavern-cell-sub">{meta.subLabel}</span>
+          </span>
           <span className="tavern-cell-value">{preview}</span>
         </button>
       );
@@ -89,7 +92,10 @@ export function ScorecardTable({
             : `${meta.label}: empty`
         }
       >
-        <span className="tavern-cell-label">{meta.label}</span>
+        <span className="tavern-cell-text">
+          <span className="tavern-cell-label">{meta.label}</span>
+          <span className="tavern-cell-sub">{meta.subLabel}</span>
+        </span>
         <span className="tavern-cell-value">
           {isCommitted ? committed : '—'}
         </span>

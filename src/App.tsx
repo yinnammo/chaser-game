@@ -177,6 +177,8 @@ export function App() {
   const [isHistoryOpen, setIsHistoryOpen] = useState<boolean>(false);
   const [isRulesOpen, setIsRulesOpen] = useState<boolean>(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState<boolean>(false);
+  const [isEndOverlayDismissed, setIsEndOverlayDismissed] =
+    useState<boolean>(false);
   const [coachPrefs, setCoachPrefs] = useState<CoachPrefs>(loadCoachPrefs);
   const [peekExpanded, setPeekExpanded] = useState<boolean>(false);
   const [lastReview, setLastReview] = useState<ActionEvaluation | null>(null);
@@ -195,6 +197,7 @@ export function App() {
     if (nextState.phase === 'MATCH_OVER') {
       const nextHistory = recordCompletedMatch(nextState);
       setAiHistory(nextHistory);
+      setIsEndOverlayDismissed(false);
     }
     setAiMatch(nextState);
   }, []);
@@ -263,6 +266,7 @@ export function App() {
         const nextHistory = recordCompletedGame(nextState);
         setIsNewBest(prevBest === null || finalScore > prevBest);
         setHistory(nextHistory);
+        setIsEndOverlayDismissed(false);
       }
 
       setState(nextState);
@@ -278,6 +282,7 @@ export function App() {
 
     setLastReview(null);
     setSuggestedLocks(null);
+    setIsEndOverlayDismissed(false);
 
     if (state.phase === 'GAME_OVER') {
       const nextHistory = removeCompletedGame(state.gameId);
@@ -294,6 +299,7 @@ export function App() {
     setIsNewBest(false);
     setLastReview(null);
     setSuggestedLocks(null);
+    setIsEndOverlayDismissed(false);
     setState((prev) => gameReducer(prev, { type: 'NEW_GAME' }));
   }, []);
 
@@ -305,6 +311,7 @@ export function App() {
       setPendingDifficulty(null);
       setLastReview(null);
       setSuggestedLocks(null);
+      setIsEndOverlayDismissed(false);
 
       const nextPrefs: AiPrefs = {
         ...aiPrefs,
@@ -469,6 +476,7 @@ export function App() {
       setIsHistoryOpen(false);
       setIsRulesOpen(false);
       setIsSettingsOpen(false);
+      setIsEndOverlayDismissed(false);
       setMode(nextMode);
     },
     [mode],
@@ -815,30 +823,29 @@ export function App() {
             />
           )}
 
-          {!isVsAi && state.phase === 'GAME_OVER' && (
-            <div className="tavern-inline-gameover">
-              <GameOverBanner
-                totalScore={soloTotal}
-                isNewBest={isNewBest}
-                canUndo={canUndoScore(state)}
-                onUndoLastScore={handleSoloUndo}
-                onPlayAgain={startNewSoloGame}
-              />
-            </div>
+          {!isVsAi && state.phase === 'GAME_OVER' && !isEndOverlayDismissed && (
+            <GameOverBanner
+              totalScore={soloTotal}
+              isNewBest={isNewBest}
+              canUndo={canUndoScore(state)}
+              onUndoLastScore={handleSoloUndo}
+              onPlayAgain={startNewSoloGame}
+              onInspectBoard={() => setIsEndOverlayDismissed(true)}
+            />
           )}
 
           {isVsAi &&
             aiMatch.phase === 'MATCH_OVER' &&
-            aiMatch.winner !== null && (
-              <div className="tavern-inline-gameover">
-                <MatchOverBanner
-                  winner={aiMatch.winner}
-                  playerTotal={playerTotal}
-                  aiTotal={aiTotal}
-                  difficulty={aiMatch.difficulty}
-                  onRematch={() => startNewMatch(aiMatch.difficulty)}
-                />
-              </div>
+            aiMatch.winner !== null &&
+            !isEndOverlayDismissed && (
+              <MatchOverBanner
+                winner={aiMatch.winner}
+                playerTotal={playerTotal}
+                aiTotal={aiTotal}
+                difficulty={aiMatch.difficulty}
+                onRematch={() => startNewMatch(aiMatch.difficulty)}
+                onInspectBoard={() => setIsEndOverlayDismissed(true)}
+              />
             )}
 
           <ReviewBanner

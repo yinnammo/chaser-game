@@ -12,9 +12,8 @@ export interface MatchHistoryDrawerProps {
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), summary, [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-const DATE_FORMATTER = new Intl.DateTimeFormat('zh-TW', {
-  year: 'numeric',
-  month: '2-digit',
+const DATE_FORMATTER = new Intl.DateTimeFormat('en-US', {
+  month: 'short',
   day: '2-digit',
   hour: '2-digit',
   minute: '2-digit',
@@ -116,148 +115,143 @@ export function MatchHistoryDrawer({
     return null;
   }
 
-  const handleBackdropClick = (event: MouseEvent<HTMLDivElement>) => {
-    if (event.target === event.currentTarget) {
-      onClose();
-    }
-  };
-
-  const handleCloseClick = (event: MouseEvent<HTMLButtonElement>) => {
-    blurOnPointerClick(event);
-    onClose();
-  };
-
   return (
     <div
-      className="drawer-backdrop"
+      className="cw-drawer-backdrop"
       role="presentation"
-      onClick={handleBackdropClick}
+      onClick={(event) => {
+        if (event.target === event.currentTarget) {
+          onClose();
+        }
+      }}
     >
       <div
         ref={dialogRef}
-        className="history-drawer"
+        className="cw-drawer"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
       >
-        <div className="drawer-header">
+        <div className="cw-drawer-header">
           <div>
-            <h2 id={titleId} className="drawer-title">
-              對戰紀錄 / Match History
+            <h2 id={titleId} className="cw-drawer-title">
+              Match History
             </h2>
-            <p className="drawer-subtitle">保留最近 10 場對戰明細（累計戰績不截斷）</p>
+            <p className="cw-drawer-subtitle">Last 10 Vs. AI matches</p>
           </div>
           <button
             ref={closeButtonRef}
             type="button"
-            className="btn btn--header"
-            onClick={handleCloseClick}
+            className="tavern-modal-close"
+            aria-label="Close match history"
+            onClick={(event) => {
+              blurOnPointerClick(event);
+              onClose();
+            }}
           >
-            關閉 / Close
+            ×
           </button>
         </div>
 
-        <div className="match-stats-card" aria-label="累計戰績 / Record">
-          <div className="match-stat-item">
-            <span className="match-stat-label">勝 / W</span>
-            <strong className="match-stat-value">{history.stats.wins}</strong>
+        <div className="cw-stats-row" aria-label="Lifetime Record">
+          <div className="cw-stat-box">
+            <span className="cw-stat-box-label">WINS</span>
+            <strong className="cw-stat-box-val cw-stat-box-val--win">
+              {history.stats.wins}
+            </strong>
           </div>
-          <div className="match-stat-item">
-            <span className="match-stat-label">敗 / L</span>
-            <strong className="match-stat-value">{history.stats.losses}</strong>
+          <div className="cw-stat-box">
+            <span className="cw-stat-box-label">LOSSES</span>
+            <strong className="cw-stat-box-val cw-stat-box-val--loss">
+              {history.stats.losses}
+            </strong>
           </div>
-          <div className="match-stat-item">
-            <span className="match-stat-label">平手 / D</span>
-            <strong className="match-stat-value">{history.stats.draws}</strong>
+          <div className="cw-stat-box">
+            <span className="cw-stat-box-label">DRAWS</span>
+            <strong className="cw-stat-box-val">{history.stats.draws}</strong>
           </div>
         </div>
 
-        <div className="history-list-wrap">
+        <div className="cw-drawer-body">
           {history.entries.length === 0 ? (
-            <div className="history-empty">
-              <p className="history-empty-title">尚無對戰紀錄</p>
-              <p className="history-empty-text">
-                完成一場 12 回合的人機對戰後，結果將自動儲存於此。
+            <div className="cw-history-empty">
+              <p className="cw-history-empty-title">No matches yet</p>
+              <p className="cw-history-empty-text">
+                Finish a 12-round Vs. AI match to record results here.
               </p>
             </div>
           ) : (
-            <ul className="history-list">
+            <ul className="cw-history-list">
               {history.entries.map((entry, index) => {
                 const outcomeLabel =
                   entry.winner === 'PLAYER_WIN'
-                    ? '勝 / W'
+                    ? 'W'
                     : entry.winner === 'AI_WIN'
-                      ? '敗 / L'
-                      : '平 / D';
+                      ? 'L'
+                      : 'D';
                 const outcomeClass =
                   entry.winner === 'PLAYER_WIN'
-                    ? 'match-outcome-badge match-outcome-badge--win'
+                    ? 'cw-outcome cw-outcome--win'
                     : entry.winner === 'AI_WIN'
-                      ? 'match-outcome-badge match-outcome-badge--loss'
-                      : 'match-outcome-badge match-outcome-badge--draw';
-                const difficultyLabel =
-                  entry.difficulty === 'master' ? '大師' : '標準';
+                      ? 'cw-outcome cw-outcome--loss'
+                      : 'cw-outcome cw-outcome--draw';
+                const diffLabel =
+                  entry.difficulty === 'master' ? 'MST' : 'STD';
 
                 return (
-                  <li key={entry.matchId} className="history-item">
-                    <details className="history-details">
-                      <summary className="history-summary">
-                        <span className="history-summary-left">
-                          <span className="history-index">#{index + 1}</span>
+                  <li key={entry.matchId} className="cw-history-item">
+                    <details className="cw-history-details">
+                      <summary className="cw-history-summary">
+                        <span className="cw-history-left">
+                          <span className="cw-history-idx">#{index + 1}</span>
                           <span className={outcomeClass}>{outcomeLabel}</span>
-                          <span className="match-history-diff">
-                            {difficultyLabel}
-                          </span>
-                          <span className="history-date">
+                          <span className="cw-history-diff">{diffLabel}</span>
+                          <span className="cw-history-date">
                             {formatCompletedAt(entry.completedAt)}
                           </span>
                         </span>
-                        <span className="history-summary-right">
-                          <strong className="history-score">
+                        <span className="cw-history-right">
+                          <strong className="cw-history-score">
                             {entry.playerTotal} : {entry.aiTotal}
                           </strong>
                         </span>
                       </summary>
 
-                      <div className="match-breakdown-wrap">
-                        <table className="match-breakdown-table">
-                          <thead>
-                            <tr>
-                              <th scope="col">項目</th>
-                              <th scope="col">你</th>
-                              <th scope="col">AI</th>
-                            </tr>
-                          </thead>
-                          <tbody>
-                            {CATEGORY_ORDER.map((category) => {
-                              const meta = CATEGORY_META[category];
-                              const pVal = entry.playerScores[category];
-                              const aVal = entry.aiScores[category];
-                              return (
-                                <tr key={category}>
-                                  <th scope="row">
-                                    {meta.zhLabel} / {meta.enLabel}
-                                  </th>
-                                  <td
-                                    className={
-                                      pVal === 0 ? 'val-zero' : undefined
-                                    }
-                                  >
-                                    {pVal === null ? '—' : pVal}
-                                  </td>
-                                  <td
-                                    className={
-                                      aVal === 0 ? 'val-zero' : undefined
-                                    }
-                                  >
-                                    {aVal === null ? '—' : aVal}
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
+                      <table className="cw-match-breakdown">
+                        <thead>
+                          <tr>
+                            <th scope="col">Category</th>
+                            <th scope="col">You</th>
+                            <th scope="col">AI</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {CATEGORY_ORDER.map((category) => {
+                            const meta = CATEGORY_META[category];
+                            const pVal = entry.playerScores[category];
+                            const aVal = entry.aiScores[category];
+                            return (
+                              <tr key={category}>
+                                <th scope="row">{meta.label}</th>
+                                <td
+                                  className={
+                                    pVal === 0 ? 'cw-val-zero' : undefined
+                                  }
+                                >
+                                  {pVal === null ? '—' : pVal}
+                                </td>
+                                <td
+                                  className={
+                                    aVal === 0 ? 'cw-val-zero' : undefined
+                                  }
+                                >
+                                  {aVal === null ? '—' : aVal}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
                     </details>
                   </li>
                 );

@@ -24,7 +24,7 @@ export function ConfirmModal({
   title,
   message,
   confirmLabel,
-  cancelLabel = '取消 / Cancel',
+  cancelLabel = 'Cancel',
   onConfirm,
   onCancel,
 }: ConfirmModalProps) {
@@ -130,36 +130,36 @@ export function ConfirmModal({
 
   return (
     <div
-      className="modal-backdrop"
+      className="cw-modal-backdrop"
       role="presentation"
       onClick={handleBackdropClick}
     >
       <div
         ref={dialogRef}
-        className="modal-dialog"
+        className="cw-modal cw-modal--compact cw-confirm-dialog"
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
         aria-describedby={descriptionId}
       >
-        <h2 id={titleId} className="modal-title">
+        <h2 id={titleId} className="cw-confirm-title">
           {title}
         </h2>
-        <p id={descriptionId} className="modal-message">
+        <p id={descriptionId} className="cw-confirm-message">
           {message}
         </p>
-        <div className="modal-actions">
+        <div className="cw-confirm-actions">
           <button
             ref={cancelButtonRef}
             type="button"
-            className="btn btn--secondary"
+            className="cw-btn cw-btn--secondary"
             onClick={handleCancelClick}
           >
             {cancelLabel}
           </button>
           <button
             type="button"
-            className="btn btn--primary modal-confirm-btn"
+            className="cw-btn cw-btn--primary"
             onClick={handleConfirmClick}
           >
             {confirmLabel}
